@@ -1,115 +1,181 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TezMail Premium — अपनी पसंद का ईमेल पता</title>
+<title>TezMail Premium — Your Own Custom Email Address</title>
+<meta name="description" content="TezMail Premium: a permanent email address with a name you choose, mail kept for 30 days, and the same inbox on any device with Google sign-in.">
+<meta name="theme-color" content="#12141c">
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--tx:#151826;--mut:#667085;--ac:#5b3df5;--bd:#e4e7ec;--gold:#ffd400}
-.dark{--bg:#0f1117;--card:#181b24;--tx:#eef0f5;--mut:#98a2b3;--ac:#8b74ff;--bd:#2a2f3b}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--tx)}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;max-width:760px;margin:auto}
-.logo{font-weight:800;font-size:22px;color:var(--tx);text-decoration:none}.logo b{color:var(--ac)}
-main{max-width:760px;margin:auto;padding:0 14px 40px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;margin-bottom:14px}
-h1{font-size:26px;margin:4px 0 6px}.mut{color:var(--mut);font-size:14px}
-.price{font-size:34px;font-weight:800}.price small{font-size:15px;color:var(--mut);font-weight:500}
-ul.f{list-style:none;padding:0;margin:12px 0}ul.f li{padding:9px 0 9px 32px;position:relative;border-bottom:1px solid var(--bd)}
-ul.f li:before{content:"✓";position:absolute;left:4px;top:7px;width:22px;height:22px;border-radius:50%;background:#12c48b;color:#fff;font-weight:800;text-align:center;line-height:22px;font-size:13px}
-button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:11px 16px}
-button.pri{background:var(--ac);color:#fff;border:0;width:100%;font-size:17px;font-weight:700}
-button.gold{background:var(--gold);color:#111;border:0;width:100%;font-size:17px;font-weight:700}
-input,select{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+:root{--bg:#12141c;--bg2:#181b26;--card:#1c2030;--tx:#eef0f6;--mut:#9aa3b5;--ac:#7c5cff;--ac2:#18c79a;--bd:#2b3042;--gold:#ffd23f}
+.light{--bg:#f4f6fb;--bg2:#ffffff;--card:#ffffff;--tx:#141826;--mut:#5f6b80;--bd:#e3e7ef}
+*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+a{color:var(--ac);overflow-wrap:anywhere}
+.wrap{max-width:960px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:12px 0;gap:8px}
+header .wrap.nav{padding:12px 16px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:22px;letter-spacing:.5px;text-decoration:none;color:var(--tx);white-space:nowrap}
+.logo svg{flex:none}.logo b{color:var(--ac2)}
+.nbtn{display:flex;gap:8px;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:9px 14px;transition:.15s}
+button:hover{transform:translateY(-1px)}
+.prem{background:var(--gold);color:#111;border:0;font-weight:800;border-radius:999px;font-size:14px;padding:8px 14px;white-space:nowrap}
+.icon{padding:8px 11px;font-size:14px}
+footer{border-top:1px solid var(--bd);padding:26px 0;text-align:center;color:var(--mut);font-size:14px;margin-top:30px}
+footer a{color:var(--mut);margin:0 6px;display:inline-block}
+@media(max-width:380px){.logo{font-size:19px}.logo svg{width:30px;height:24px}}
+.hero{background:radial-gradient(900px 400px at 50% -10%,color-mix(in srgb,var(--ac) 38%,transparent),transparent 70%),radial-gradient(600px 300px at 90% 30%,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%);padding:40px 0 30px;text-align:center}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);font-weight:800;font-size:13px;white-space:nowrap}
+.light .badge{color:#8a6a00}
+.hero h1{margin:14px 0 8px;font-size:clamp(28px,7vw,44px);line-height:1.15;font-weight:900}
+.grad{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);max-width:560px;margin:0 auto;font-size:17px}
+.pgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start;margin-top:22px}
+.pgrid>*{min-width:0}
+@media(max-width:760px){.pgrid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:20px}
+.mut{color:var(--mut);font-size:14px}.small{font-size:13px;margin:6px 0 0}
+.pricecard{background:linear-gradient(140deg,color-mix(in srgb,var(--ac) 34%,var(--card)),var(--card) 70%);border-color:color-mix(in srgb,var(--ac) 45%,var(--bd))}
+.pc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--ac2) 18%,transparent);color:var(--ac2);white-space:nowrap}
+.price{font-size:42px;font-weight:900;margin-top:6px;line-height:1.2}.price small{font-size:16px;color:var(--mut);font-weight:500}
+ul.f{list-style:none;padding:0;margin:12px 0}ul.f li{padding:10px 0 10px 34px;position:relative;border-bottom:1px solid var(--bd)}
+ul.f li:last-child{border-bottom:0}
+ul.f li:before{content:"✓";position:absolute;left:2px;top:10px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:800;text-align:center;line-height:24px;font-size:13px}
+button.pri{background:var(--ac);color:#fff;border:0;width:100%;font-size:16px;font-weight:700;border-radius:999px;padding:12px 16px}
+button.gold{background:var(--gold);color:#111;border:0;width:100%;font-size:16px;font-weight:800;border-radius:999px;padding:12px 16px}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+#out1,#out2,#out3{font-size:13px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+input,select{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);max-width:100%}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.nowrap{flex-wrap:nowrap}
+#who{word-break:break-all;min-width:0}
 .addr{font-size:22px;font-weight:800;word-break:break-all;padding:12px;border:2px dashed var(--ac);border-radius:12px;text-align:center;margin:10px 0}
-.hide{display:none}.err{color:#e5484d}.ok{color:#12c48b}
-footer{text-align:center;color:var(--mut);font-size:13px;padding:20px}footer a{color:var(--mut)}
+.hide{display:none}.err{color:#ff6b6b}.ok{color:var(--ac2);font-weight:700}
+.faq{padding:30px 0 0;border-top:1px solid var(--bd);margin-top:12px}
+.faq h2{font-size:clamp(22px,5vw,28px);text-align:center;margin:0 0 14px}
+details{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 18px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}summary::-webkit-details-marker{display:none}
+summary:after{content:"+";flex:none;color:var(--ac);font-size:20px;line-height:1.2}details[open] summary:after{content:"–"}
+details p{color:var(--mut);margin:10px 0 0}
 </style>
 </head>
 <body>
-<header><a class="logo" href="/">Tez<b>Mail</b></a><span class="mut">⭐ Premium</span></header>
-<main>
-<div class="card">
-  <h1>⭐ TezMail Premium</h1>
-  <p class="mut">अपनी पसंद का स्थायी ईमेल पता, सिर्फ़ आपके लिए।</p>
-  <div class="price" id="price">…</div>
-  <ul class="f">
-    <li>अपनी पसंद का नाम चुनें, जैसे <b>sonu@tezmail.xyz</b></li>
-    <li>पता सिर्फ़ आपका: कोई दूसरा यह नाम कभी नहीं ले सकेगा</li>
-    <li>Premium चालू रहने तक पता कभी ख़त्म नहीं होगा</li>
-    <li>किसी भी वेबसाइट का OTP और लॉगिन लिंक इसी इनबॉक्स में</li>
-    <li>मेल 30 दिन तक सुरक्षित (फ़्री में 7 दिन)</li>
-    <li>Google लॉगिन से किसी भी फ़ोन या कंप्यूटर पर वही इनबॉक्स</li>
-  </ul>
-  <p class="mut">एक Google खाते पर एक Premium पता मिलेगा। TezMail से मेल भेजा नहीं जा सकता, सिर्फ़ प्राप्त होता है।</p>
+<header><div class="wrap nav">
+  <a class="logo" href="/"><svg width="36" height="28" viewBox="0 0 36 28"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#18c79a"/></linearGradient></defs><rect width="36" height="28" rx="6" fill="url(#lg)"/><path d="M6 8l12 9 12-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>TEZ<b>MAIL</b></a>
+  <div class="nbtn"><button id="theme" class="icon" aria-label="Toggle theme">☀️</button></div>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <span class="badge">⭐ TezMail Premium</span>
+  <h1>Your own email address.<br><span class="grad">Yours alone.</span></h1>
+  <p class="lead">A permanent email address with a name you choose, just for you.</p>
+</div></div>
+
+<main class="wrap">
+<div class="pgrid">
+  <div class="card ben">
+    <h2>What you get</h2>
+    <ul class="f">
+      <li>Choose any name you like, e.g. <b>sonu@tezmail.xyz</b></li>
+      <li>The address is yours alone: nobody else can ever take that name</li>
+      <li>Your address never expires while Premium is active</li>
+      <li>OTPs and login links from any website land in this one inbox</li>
+      <li>Mail kept for 30 days (7 days on the free plan)</li>
+      <li>Sign in with Google to get the same inbox on any phone or computer</li>
+    </ul>
+    <p class="mut">One Premium address per Google account. TezMail can only receive email, not send it.</p>
+  </div>
+
+  <div class="side">
+    <div class="card pricecard">
+      <div class="pc-top"><span class="mut">Premium pass</span><span class="pill">No auto-renewal</span></div>
+      <div class="price" id="price">…</div>
+      <p class="mut small">₹49 in India · $2 everywhere else · 30 days per purchase</p>
+    </div>
+
+    <div class="card" id="step-login">
+      <p>Sign in with Google to get Premium. No sign-in is needed for free use.</p>
+      <button class="pri" id="gbtn">Sign in with Google</button>
+      <p class="err" id="lerr"></p>
+    </div>
+
+    <div class="card hide" id="step-pay">
+      <div class="row" style="justify-content:space-between"><span class="mut" id="who"></span><button id="out1">Log out</button></div>
+      <p id="paytext"></p>
+      <button class="gold" id="paybtn">Get Premium</button>
+      <p class="err" id="perr"></p>
+    </div>
+
+    <div class="card hide" id="step-claim">
+      <div class="row" style="justify-content:space-between"><span class="ok">⭐ Premium active</span><button id="out2">Log out</button></div>
+      <p class="mut" id="until"></p>
+      <p>Choose your address (choose carefully, it can't be changed later):</p>
+      <div class="row nowrap"><input id="cname" placeholder="sonu" maxlength="30" style="flex:1;min-width:0"><span>@</span><select id="cdom"></select></div>
+      <p class="mut" id="avail"></p>
+      <button class="pri" id="claimbtn">Claim this address</button>
+      <p class="err" id="cerr"></p>
+    </div>
+
+    <div class="card hide" id="step-done">
+      <div class="row" style="justify-content:space-between"><span class="ok">⭐ Premium active</span><button id="out3">Log out</button></div>
+      <p class="mut" id="until2"></p>
+      <div class="mut">Your Premium address</div>
+      <div class="addr" id="myaddr"></div>
+      <button class="pri" id="openbox">Open inbox</button>
+      <p class="mut" id="renew"></p>
+    </div>
+  </div>
 </div>
 
-<div class="card" id="step-login">
-  <p>Premium लेने के लिए Google से लॉगिन करें। फ़्री इस्तेमाल के लिए लॉगिन की ज़रूरत नहीं।</p>
-  <button class="pri" id="gbtn">Google से लॉगिन करें</button>
-  <p class="err" id="lerr"></p>
-</div>
-
-<div class="card hide" id="step-pay">
-  <div class="row" style="justify-content:space-between"><span class="mut" id="who"></span><button id="out1">लॉगआउट</button></div>
-  <p id="paytext"></p>
-  <button class="gold" id="paybtn">Premium लें</button>
-  <p class="err" id="perr"></p>
-</div>
-
-<div class="card hide" id="step-claim">
-  <div class="row" style="justify-content:space-between"><span class="ok">⭐ Premium चालू</span><button id="out2">लॉगआउट</button></div>
-  <p class="mut" id="until"></p>
-  <p>अपना पता चुनें (ध्यान से चुनें, बाद में बदल नहीं सकेंगे):</p>
-  <div class="row"><input id="cname" placeholder="sonu" maxlength="30" style="flex:1;min-width:140px"><span>@</span><select id="cdom"></select></div>
-  <p class="mut" id="avail"></p>
-  <button class="pri" id="claimbtn">यह पता लें</button>
-  <p class="err" id="cerr"></p>
-</div>
-
-<div class="card hide" id="step-done">
-  <div class="row" style="justify-content:space-between"><span class="ok">⭐ Premium चालू</span><button id="out3">लॉगआउट</button></div>
-  <p class="mut" id="until2"></p>
-  <div class="mut">आपका Premium पता</div>
-  <div class="addr" id="myaddr"></div>
-  <button class="pri" id="openbox">इनबॉक्स खोलें</button>
-  <p class="mut" id="renew"></p>
-</div>
+<section class="faq">
+  <h2>Frequently asked questions</h2>
+  <details><summary>Does Premium renew automatically?</summary><p>No. Premium never renews on its own. Each purchase gives you 30 days, and you renew manually whenever you want.</p></details>
+  <details><summary>What happens to my address when Premium ends?</summary><p>The address stays reserved in your name, so nobody else can take it. Mail just won't arrive until you get Premium again.</p></details>
+  <details><summary>Can I change my address later?</summary><p>No. You get one Premium address per Google account, so pick the name carefully.</p></details>
+  <details><summary>Can I send email from my Premium address?</summary><p>No. TezMail only receives email, for both free and Premium addresses.</p></details>
+  <details><summary>How do I pay?</summary><p>Payments are handled securely by Razorpay (cards, netbanking and more). Your card or UPI details stay with the payment provider and never reach us.</p></details>
+  <details><summary>Can I get a refund?</summary><p>Yes. If the service isn't working for you within 7 days of purchase, write to us via the <a href="/contact.html">Contact</a> page for a full refund. See the <a href="/terms.html">Terms &amp; Refund Policy</a>.</p></details>
+</section>
 </main>
-<footer><a href="/">होम</a> · <a href="/terms.html">Terms & Refund</a> · <a href="/privacy.html">Privacy</a> · <a href="/contact.html">Contact</a><br>© TezMail</footer>
+
+<footer><div class="wrap"><a href="/">Home</a>·<a href="/premium.html">Premium</a>·<a href="/about.html">About</a>·<a href="/privacy.html">Privacy</a>·<a href="/terms.html">Terms</a>·<a href="/contact.html">Contact</a><br>© 2026 TezMail</div></footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="/firebase-config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-if(localStorage.light!=="1")document.body.classList.add("dark");
+if(localStorage.light==="1")document.body.classList.add("light");
 firebase.initializeApp(window.TEZMAIL_CONFIG.firebase);
 const auth=firebase.auth();let info=null,me=null;
 const show=id=>["step-login","step-pay","step-claim","step-done"].forEach(s=>$(s).classList.toggle("hide",s!==id));
 async function call(path,opt={}){const u=auth.currentUser;const h={"content-type":"application/json"};if(u)h.authorization="Bearer "+await u.getIdToken();const r=await fetch(path,{...opt,headers:h});return r.json()}
-const fmtDate=t=>new Date(t*1000).toLocaleDateString("hi-IN",{day:"numeric",month:"long",year:"numeric"});
+const fmtDate=t=>new Date(t*1000).toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
 const priceText=p=>p.currency==="INR"?`₹${p.amount}`:`$${p.amount}`;
 
 async function boot(){
   info=await call("/api/p/info");
-  $("price").innerHTML=`${priceText(info.price)} <small>/ ${info.days} दिन</small>`;
+  $("price").innerHTML=`${priceText(info.price)} <small>/ ${info.days} days</small>`;
   $("cdom").innerHTML=(info.domains||[]).map(d=>`<option>${d}</option>`).join("");
 }
 async function refresh(){
   me=await call("/api/p/me");
   if(me.error){show("step-login");return}
-  const untilTxt=me.lifetime?"Premium: हमेशा के लिए":`Premium ${fmtDate(me.premium_until)} तक`;
+  const untilTxt=me.lifetime?"Premium: lifetime":`Premium until ${fmtDate(me.premium_until)}`;
   if(!me.active){
     $("who").textContent=me.email;
-    $("paytext").innerHTML=me.address?`आपका पता <b>${me.address}</b> सुरक्षित है। Premium फिर चालू करें, मेल आने लगेंगे।`:`${priceText(info.price)} में ${info.days} दिन का Premium।`;
+    $("paytext").innerHTML=me.address?`Your address <b>${me.address}</b> is still reserved for you. Renew Premium and mail will start arriving again.`:`${info.days} days of Premium for ${priceText(info.price)}.`;
     const ok=info.providers[info.price.provider];
-    $("paybtn").disabled=!ok;$("perr").textContent=ok?"":"पेमेंट जल्द शुरू होगा।";
+    $("paybtn").disabled=!ok;$("perr").textContent=ok?"":"Payments are coming soon.";
     show("step-pay");return;
   }
   if(!me.address){$("until").textContent=untilTxt;show("step-claim");return}
   $("until2").textContent=untilTxt;$("myaddr").textContent=me.address;
-  $("renew").textContent=me.lifetime?"":"समय ख़त्म होने से पहले फिर से Premium लें, ताकि पता चालू रहे।";
+  $("renew").textContent=me.lifetime?"":"Renew Premium before it expires to keep your address active.";
   show("step-done");
 }
 $("gbtn").onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){$("lerr").textContent=e.message}};
@@ -120,23 +186,26 @@ $("paybtn").onclick=async()=>{
   $("perr").textContent="";
   if(info.price.provider==="razorpay"){
     const o=await call("/api/p/rzp/order",{method:"POST"});
-    if(o.error){$("perr").textContent="पेमेंट शुरू नहीं हो सका: "+o.error;return}
+    if(o.error){$("perr").textContent="Couldn't start the payment: "+o.error;return}
     await new Promise((ok,no)=>{if(window.Razorpay)return ok();const s=document.createElement("script");s.src="https://checkout.razorpay.com/v1/checkout.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-    new Razorpay({key:o.key,order_id:o.order_id,amount:o.amount,currency:o.currency,name:"TezMail Premium",description:`${info.days} दिन`,prefill:{email:o.email},theme:{color:"#5b3df5"},
+    new Razorpay({key:o.key,order_id:o.order_id,amount:o.amount,currency:o.currency,name:"TezMail Premium",description:`${info.days} days`,prefill:{email:o.email},theme:{color:"#5b3df5"},
       handler:async r=>{const v=await call("/api/p/rzp/verify",{method:"POST",body:JSON.stringify({order_id:r.razorpay_order_id,payment_id:r.razorpay_payment_id,signature:r.razorpay_signature})});
-        if(v.ok)refresh();else $("perr").textContent="पेमेंट जाँच नहीं हो सकी। पैसा कटा हो तो Contact पेज पर लिखें।"}}).open();
+        if(v.ok)refresh();else $("perr").textContent="We couldn't verify the payment. If you were charged, please write to us via the Contact page."}}).open();
   }else{
     const o=await call("/api/p/lemon/checkout",{method:"POST"});
-    if(o.url)location.href=o.url;else $("perr").textContent="पेमेंट शुरू नहीं हो सका: "+(o.error||"");
+    if(o.url)location.href=o.url;else $("perr").textContent="Couldn't start the payment: "+(o.error||"");
   }
 };
 let chk;$("cname").oninput=()=>{clearTimeout(chk);const n=$("cname").value.trim().toLowerCase();$("avail").textContent="";if(n.length<3)return;
-  chk=setTimeout(async()=>{const r=await call("/api/p/check?name="+encodeURIComponent(n));$("avail").innerHTML=r.free?`<span class="ok">✓ ${r.address} उपलब्ध है</span>`:`<span class="err">✗ ${r.address} पहले से लिया गया है</span>`},400)};
+  chk=setTimeout(async()=>{const r=await call("/api/p/check?name="+encodeURIComponent(n));$("avail").innerHTML=r.free?`<span class="ok">✓ ${r.address} is available</span>`:`<span class="err">✗ ${r.address} is already taken</span>`},400)};
 $("claimbtn").onclick=async()=>{const n=$("cname").value.trim().toLowerCase();if(!n)return;
-  if(!confirm(`${n}@${$("cdom").value} लें? बाद में बदला नहीं जा सकेगा।`))return;
+  if(!confirm(`Claim ${n}@${$("cdom").value}? This can't be changed later.`))return;
   const r=await call("/api/p/claim",{method:"POST",body:JSON.stringify({name:n,domain:$("cdom").value})});
-  if(r.error){$("cerr").textContent=r.error==="taken"?"यह नाम पहले से लिया गया है।":r.error==="bad_name"?"3–30 अक्षर, अंक, . _ - ही चलेंगे।":r.error;return}refresh()};
+  if(r.error){$("cerr").textContent=r.error==="taken"?"This name is already taken.":r.error==="bad_name"?"Use 3–30 characters: letters, numbers, . _ - only.":r.error;return}refresh()};
 $("openbox").onclick=()=>{localStorage.tz_paddr=me.address;localStorage.tz_ptoken=me.token;localStorage.tz_cur=me.address;location.href="/"};
 if(new URLSearchParams(location.search).get("paid"))setTimeout(()=>auth.currentUser&&refresh(),4000);
+</script>
+<script>
+(function(){var b=document.getElementById("theme");function set(l){document.body.classList.toggle("light",l);if(b)b.textContent=l?"🌙":"☀️"}set(localStorage.light==="1");if(b)b.onclick=function(){var l=!document.body.classList.contains("light");localStorage.light=l?"1":"0";set(l)}})();
 </script>
 </body></html>

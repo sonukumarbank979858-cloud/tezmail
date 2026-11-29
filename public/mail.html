@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>मेल — TezMail</title>
+<title>Email — TezMail</title>
 <meta name="theme-color" content="#12141c">
 <style>
 :root{--bg:#12141c;--bg2:#181b26;--card:#1c2030;--tx:#eef0f6;--mut:#9aa3b5;--ac:#7c5cff;--ac2:#18c79a;--bd:#2b3042;--gold:#ffd23f}
@@ -12,7 +12,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
 .wrap{max-width:860px;margin:auto;padding:0 14px}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
-.nav{display:flex;justify-content:space-between;align-items:center;padding:12px 0;gap:8px}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:12px 0;gap:8px}header .wrap.nav{padding:12px 16px}
 .logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px;text-decoration:none;color:var(--tx)}.logo b{color:var(--ac2)}
 button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:9px 14px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;margin:18px 0;overflow:hidden}
@@ -30,21 +30,24 @@ iframe{width:100%;min-height:60vh;border:0;border-radius:12px;background:#fff}
 .bar{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 18px}
 .bad{color:#ff6b6b;border-color:#ff6b6b}
 .msg{text-align:center;padding:60px 20px;color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ac2);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;transition:.25s}.toast.on{transform:translateX(-50%) translateY(0)}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--mut);border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:8px}@keyframes sp{to{transform:rotate(360deg)}}
+.linkbox{margin:12px 20px 0;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--ac) 14%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);display:flex;justify-content:space-between;align-items:center;gap:10px}.linkbox .u{font-size:13px;color:var(--mut);word-break:break-all;max-height:3em;overflow:hidden}.linkbox a{flex:none;background:var(--ac);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:9px 14px}
+.nobox{margin:12px 20px 0;padding:12px 14px;border-radius:14px;border:1px dashed var(--bd);color:var(--mut);font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ac2);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;transition:.25s;opacity:0}.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
 </style>
 </head>
 <body>
 <header><div class="wrap nav">
   <a class="logo" href="/"><svg width="32" height="25" viewBox="0 0 36 28"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#18c79a"/></linearGradient></defs><rect width="36" height="28" rx="6" fill="url(#lg)"/><path d="M6 8l12 9 12-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>TEZ<b>MAIL</b></a>
-  <a href="/"><button id="back">← इनबॉक्स</button></a>
+  <a href="/"><button id="back">← Inbox</button></a>
 </div></header>
-<div class="wrap"><div class="card" id="card"><div class="msg" id="state">लोड हो रहा है…</div></div></div>
+<div class="wrap"><div class="card" id="card"><div class="msg" id="state"><span class="spin"></span>Opening email…</div></div></div>
 <div class="toast" id="toast"></div>
 <script type="module">
-import PostalMime from "https://esm.sh/postal-mime@2";
-const $=id=>document.getElementById(id);const en=localStorage.lang==="en";
+import PostalMime from "/postal-mime.js";
+const $=id=>document.getElementById(id);
 if(localStorage.light==="1")document.body.classList.add("light");
-const L=en?{back:"← Inbox",nf:"Mail not found. It may have been deleted.",code:"Verification code",copy:"Copy",copied:"Copied!",del:"🗑 Delete mail",rep:"⚠ Report",confirm:"Delete this mail?",to:"To",reason:"Reason for report",done:"Thanks, reported."}:{back:"← इनबॉक्स",nf:"मेल नहीं मिला। शायद हटा दिया गया है।",code:"वेरिफिकेशन कोड",copy:"कॉपी",copied:"कॉपी हो गया!",del:"🗑 मेल हटाएँ",rep:"⚠ रिपोर्ट करें",confirm:"यह मेल हटाएँ?",to:"किसको",reason:"रिपोर्ट का कारण",done:"धन्यवाद, रिपोर्ट हो गया।"};
+const L={back:"← Inbox",nf:"Email not found. It may have expired or been deleted.",code:"Verification code",copy:"Copy",copied:"Copied!",del:"🗑 Delete email",rep:"⚠ Report",confirm:"Delete this email?",to:"To",reason:"Reason for report",done:"Thanks, reported.",link:"Verification link",open:"Open link",none:"No OTP code or verification link found in this email."};
 $("back").textContent=L.back;
 const token=localStorage.tz_token||"",paddr=localStorage.tz_paddr||"",ptoken=localStorage.tz_ptoken||"",cur=localStorage.tz_cur||"";
 const id=new URLSearchParams(location.search).get("id")||"";
@@ -57,11 +60,17 @@ const toast=m=>{const e=$("toast");e.textContent=m;e.classList.add("on");setTime
  const p=await PostalMime.parse(m.raw);
  const fromName=p.from?.name||"",fromAddr=p.from?.address||m.sender;
  const text=(p.text||"")+" "+(p.html||"").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ");
- const otp=(text.match(/\b\d{4,8}\b/)||[])[0];
+ const sub=(p.subject||m.subject||"");const all=sub+" "+text;
+ const km=all.match(/(?:code|otp|pin|passcode|verification|verify)[^0-9]{0,40}?\b([A-Z0-9]{4,8})\b/i);
+ const otp=(km&&/\d/.test(km[1]))?km[1]:((all.match(/\b(?!(?:19|20)\d{2}\b)\d{6}\b/)||all.match(/\b(?!(?:19|20)\d{2}\b)\d{4,8}\b/)||[])[0]);
+ const hrefs=[...(p.html||"").matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map(x=>x[1].replace(/&amp;/g,"&")).concat((p.text||"").match(/https?:\/\/[^\s<>"')]+/g)||[]).filter(u=>/^https?:/i.test(u));
+ const vlink=hrefs.find(u=>/(verif|confirm|activat|validate|token|magic|login|signin|sign-in|reset|auth)/i.test(u)&&!/unsubscrib/i.test(u));
  document.title=(p.subject||m.subject||"Mail")+" — TezMail";
  $("card").innerHTML=`<div class="mh"><h1>${esc(p.subject||m.subject)||"(no subject)"}</h1>
   <div class="meta"><div class="av">${esc((fromName||fromAddr||"?")[0].toUpperCase())}</div><div><div class="n">${esc(fromName||fromAddr)}</div><div class="mut">${esc(fromAddr)}</div><div class="mut">${L.to}: ${esc(cur)} · ${new Date(m.received_at*1000).toLocaleString()}</div></div></div></div>
   ${otp?`<div class="otpbox"><div><div class="mut">${L.code}</div><div class="otp">${otp}</div></div><button id="cotp">${L.copy}</button></div>`:""}
+  ${vlink?`<div class="linkbox"><div><div class="mut">${L.link}</div><div class="u">${esc(vlink)}</div></div><a href="${esc(vlink)}" target="_blank" rel="noopener noreferrer">${L.open}</a></div>`:""}
+  ${!otp&&!vlink?`<div class="nobox">ℹ️ ${L.none}</div>`:""}
   <div class="body"><iframe id="vbody" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe><div id="vatt"></div></div>
   <div class="bar"><button id="vdel" class="bad">${L.del}</button><button id="vrep">${L.rep}</button></div>`;
  const f=$("vbody");f.srcdoc=p.html?'<base target="_blank"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:sans-serif;word-break:break-word}img{max-width:100%;height:auto}</style>'+p.html:"<pre style='white-space:pre-wrap;font-family:sans-serif'>"+esc(p.text)+"</pre>";
