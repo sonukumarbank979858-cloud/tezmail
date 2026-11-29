@@ -7,6 +7,6 @@ window.TEZMAIL_CONFIG = {
     messagingSenderId: "506755029878",
     appId: "1:506755029878:web:541b9a184fb31983343857"
   },
-  ADMIN_EMAIL: "sonukumarbank9876@gmail.com",
+  ADMIN_EMAIL: "sonukumarbank123456@gmail.com",
   WORKER_API: "https://tezmail.xyz"
 };

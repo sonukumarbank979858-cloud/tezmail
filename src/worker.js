@@ -371,6 +371,10 @@ export default {
     if (url.pathname.startsWith("/api/")) {
       try { return await api(req, env, url); } catch (e) { return json({ error: "server", detail: String(e) }, 500); }
     }
+    if (env.ADMIN_PATH && url.pathname === "/" + env.ADMIN_PATH) {
+      return new Response(STATIC["__panel__"], { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer" } });
+    }
+    if (url.pathname.startsWith("/__")) return new Response("Not found", { status: 404 });
     return serveStatic(url.pathname);
   },
 

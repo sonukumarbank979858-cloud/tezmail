@@ -15,7 +15,7 @@ database_id = "ec458a6e-c422-4835-893f-014a354ac5b8"
 [vars]
 DOMAINS = "tezmail.xyz"
 MAX_MAIL_BYTES = "2000000"
-ADMIN_EMAIL = "sonukumarbank9876@gmail.com"
+ADMIN_EMAIL = "sonukumarbank123456@gmail.com"
 FIREBASE_PROJECT_ID = "tezmail-admin"
 ADMIN_ORIGIN = "https://tezmail.xyz"
 # Premium

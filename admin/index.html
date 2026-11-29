@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi"><head>
+<html lang="hi"><head><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TezMail Admin</title>
 <style>
@@ -62,7 +62,7 @@ th{color:var(--mut);font-weight:600}tr:hover td{background:#1e2230}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="firebase-config.js"></script>
+<script src="/firebase-config.js?v=3"></script>
 <script type="module">
 import PostalMime from "https://esm.sh/postal-mime@2";
 const C=window.TEZMAIL_CONFIG; firebase.initializeApp(C.firebase);
@@ -80,7 +80,7 @@ function siteOf(sender,subject){
 const detectCode=txt=>(String(txt).match(/\b\d{4,8}\b/)||[])[0]||"";
 async function call(path,opt={}){const r=await fetch(API+path,{...opt,headers:{authorization:"Bearer "+idToken,"content-type":"application/json",...(opt.headers||{})}});if(r.status===403){alert("Access denied");}return r.json()}
 
-$("gbtn").onclick=async()=>{const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){$("lerr").textContent=e.message}};
+$("gbtn").onclick=async()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({login_hint:C.ADMIN_EMAIL,prompt:"select_account"});try{await auth.signInWithPopup(p)}catch(e){$("lerr").textContent=e.message}};
 $("out").onclick=()=>auth.signOut();
 auth.onAuthStateChanged(async u=>{
   if(!u){$("login").classList.remove("hide");$("app").classList.add("hide");return}
