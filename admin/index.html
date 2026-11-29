@@ -23,7 +23,13 @@ th{color:var(--mut);font-weight:600}tr:hover td{background:#1e2230}
 #viewer{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;padding:16px}
 #vcard{background:var(--card);border:1px solid var(--bd);border-radius:14px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:16px}
 #vbody{width:100%;min-height:360px;border:1px solid var(--bd);border-radius:10px;background:#fff}
-.mut{color:var(--mut);font-size:13px}.hide{display:none}
+.mut{color:var(--mut);font-size:13px}.hide{display:none!important}
+html,body{max-width:100%;overflow-x:hidden}
+#panel{overflow-x:auto;-webkit-overflow-scrolling:touch}#panel table{min-width:560px}
+td{word-break:break-word}
+header{flex-wrap:wrap;gap:8px}#who{word-break:break-all}
+@media(max-width:600px){main{padding:10px}.cards{grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:10px}.stat b{font-size:20px}.stat span{font-size:12px}
+ header{padding:10px}header .mut{font-size:12px}#refresh{margin-left:0!important}th,td{font-size:13px;padding:8px}}
 </style>
 </head><body>
 <div id="login">
