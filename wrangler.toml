@@ -20,7 +20,8 @@ ADMIN_ORIGIN = "https://REPLACE.web.app"
 # Premium
 PREMIUM_DAYS = "30"
 PRICE_INR = "49"     # India, via Razorpay (UPI/cards)
-PRICE_USD = "2"      # Other countries, via Lemon Squeezy (display only; real price is set on the Lemon Squeezy variant)
+PRICE_USD = "2"
+RAZORPAY_INTL = "1"   # Razorpay international payments are enabled, so it handles USD too      # Other countries, via Lemon Squeezy (display only; real price is set on the Lemon Squeezy variant)
 LEMON_STORE_ID = ""
 LEMON_VARIANT_ID = ""
 # Secrets (set with `wrangler secret put NAME`, never in this file):

@@ -134,7 +134,7 @@ function priceFor(env, country) {
   const india = country === "IN";
   return india
     ? { currency: "INR", amount: parseInt(env.PRICE_INR || "49", 10), provider: "razorpay" }
-    : { currency: "USD", amount: parseFloat(env.PRICE_USD || "2"), provider: "lemonsqueezy" };
+    : { currency: "USD", amount: parseFloat(env.PRICE_USD || "2"), provider: env.RAZORPAY_INTL === "1" ? "razorpay" : "lemonsqueezy" };
 }
 
 async function premiumApi(req, env, url) {
@@ -178,14 +178,16 @@ async function premiumApi(req, env, url) {
   // --- Razorpay (India: UPI, cards, netbanking) ---
   if (p === "/api/p/rzp/order" && req.method === "POST") {
     if (!env.RAZORPAY_KEY_ID) return json({ error: "payments_off" }, 503);
-    const amt = parseInt(env.PRICE_INR || "49", 10) * 100;
+    const pr = priceFor(env, country);
+    const cur = pr.provider === "razorpay" ? pr.currency : "INR";
+    const amt = Math.round((cur === "INR" ? parseInt(env.PRICE_INR || "49", 10) : pr.amount) * 100);
     const r = await fetch("https://api.razorpay.com/v1/orders", { method: "POST",
       headers: { "content-type": "application/json", authorization: "Basic " + btoa(env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET) },
-      body: JSON.stringify({ amount: amt, currency: "INR", receipt: "tz" + rand(10), notes: { email } }) });
+      body: JSON.stringify({ amount: amt, currency: cur, receipt: "tz" + rand(10), notes: { email } }) });
     const o = await r.json();
     if (!o.id) return json({ error: "gateway" }, 502);
-    await env.DB.prepare("INSERT INTO payments(ref,email,provider,amount,currency,status,days,created_at) VALUES(?,?,'razorpay',?,'INR','created',?,?)").bind(o.id, email, amt, days(env), now()).run();
-    return json({ order_id: o.id, amount: amt, currency: "INR", key: env.RAZORPAY_KEY_ID, email });
+    await env.DB.prepare("INSERT INTO payments(ref,email,provider,amount,currency,status,days,created_at) VALUES(?,?,'razorpay',?,?,'created',?,?)").bind(o.id, email, amt, cur, days(env), now()).run();
+    return json({ order_id: o.id, amount: amt, currency: cur, key: env.RAZORPAY_KEY_ID, email });
   }
   if (p === "/api/p/rzp/verify" && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
@@ -193,7 +195,7 @@ async function premiumApi(req, env, url) {
     if (!row) return json({ error: "no_order" }, 400);
     const sig = await hmacHex(env.RAZORPAY_KEY_SECRET, b.order_id + "|" + b.payment_id);
     if (!safeEq(sig, b.signature)) return json({ error: "bad_signature" }, 400);
-    await extendPremium(env, email, row.days || days(env), "razorpay", row.ref, row.amount, "INR");
+    await extendPremium(env, email, row.days || days(env), "razorpay", row.ref, row.amount, row.currency);
     return json({ ok: true });
   }
   // --- Lemon Squeezy (outside India: cards, PayPal; handles tax) ---
