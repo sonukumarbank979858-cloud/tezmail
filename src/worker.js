@@ -403,12 +403,16 @@ export default {
   },
 };
 
-const CT = { html: "text/html; charset=utf-8", js: "application/javascript; charset=utf-8", css: "text/css; charset=utf-8" };
+const CT = { html: "text/html; charset=utf-8", js: "application/javascript; charset=utf-8", css: "text/css; charset=utf-8", xml: "application/xml; charset=utf-8", txt: "text/plain; charset=utf-8", svg: "image/svg+xml", png: "image/png", ico: "image/x-icon", webmanifest: "application/manifest+json" };
 function serveStatic(p) {
   if (p === "/" || p === "") p = "/index.html";
   if (!STATIC[p] && STATIC[p + ".html"]) p = p + ".html";
   const body = STATIC[p];
   if (body === undefined) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });
   const ext = p.split(".").pop();
+  if (body.startsWith("b64:")) {
+    const bin = Uint8Array.from(atob(body.slice(4)), c => c.charCodeAt(0));
+    return new Response(bin, { headers: { "content-type": CT[ext] || "application/octet-stream", "cache-control": "public, max-age=86400" } });
+  }
   return new Response(body, { headers: { "content-type": CT[ext] || "text/plain", "cache-control": "public, max-age=300" } });
 }

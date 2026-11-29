@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /mail.html
+
+Sitemap: https://tezmail.xyz/sitemap.xml

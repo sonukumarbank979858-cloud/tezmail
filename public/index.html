@@ -74,6 +74,7 @@ details{background:var(--card);border:1px solid var(--bd);border-radius:14px;pad
 summary{cursor:pointer;font-weight:700;list-style:none}summary::-webkit-details-marker{display:none}
 summary:after{content:"+";float:right;color:var(--ac);font-size:20px;line-height:1}details[open] summary:after{content:"–"}
 details p{color:var(--mut);margin:10px 0 0}
+.glist{display:grid;gap:10px;margin-top:16px}.gcard{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--tx)}.gcard b{font-weight:700;font-size:15px}.gcard span{color:var(--ac2);font-size:13px;white-space:nowrap}
 .pband{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 30%,var(--card)),var(--card));border:1px solid var(--bd);border-radius:20px;padding:24px;text-align:center}
 .pband h2{margin-top:0}
 footer{border-top:1px solid var(--bd);padding:26px 0;text-align:center;color:var(--mut);font-size:14px}
@@ -83,6 +84,10 @@ footer a{color:var(--mut);margin:0 6px}
 @media(max-width:560px){.addrline{flex-direction:column;border-radius:18px;padding:14px;gap:12px}#addr{text-align:center;font-size:18px;width:100%}.copy1{width:100%;padding:12px}.copy1 .lbl{display:inline!important}.box{padding:22px 14px}.acts b{font-size:12px}.logo{font-size:18px}.logo svg{width:30px;height:23px}.nbtn{gap:6px}.icon{padding:7px 9px}.cols{display:none}.mail{grid-template-columns:1fr auto;grid-template-areas:"f t" "s s";gap:2px 10px}.mail .f{grid-area:f}.mail .s{grid-area:s;color:var(--mut)}.mail .tm{grid-area:t}.copy1 .lbl{display:none}}
 .adbox{max-width:760px;margin:16px auto;padding:0 16px;min-height:0;text-align:center}.adlabel{font-size:11px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
 </style>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="canonical" href="https://tezmail.xyz/">
+<meta property="og:title" content="TezMail — Free Temporary Email"><meta property="og:description" content="Free, instant, anonymous temporary email. Get OTPs in seconds. No signup."><meta property="og:url" content="https://tezmail.xyz/"><meta property="og:image" content="https://tezmail.xyz/icon-512.png"><meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"TezMail","url":"https://tezmail.xyz/","logo":"https://tezmail.xyz/icon-512.png"},{"@type":"WebSite","name":"TezMail","alternateName":["Tez Mail","TezMail Temp Mail"],"url":"https://tezmail.xyz/"},{"@type":"WebApplication","name":"TezMail Temporary Email","url":"https://tezmail.xyz/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}]}</script>
 </head>
 <body>
 <header><div class="wrap nav">
@@ -155,6 +160,12 @@ footer a{color:var(--mut);margin:0 6px}
   <details><summary data-t="q6">Mail isn't arriving — what now?</summary><p data-t="a6">Check the address was copied correctly and wait a few seconds. Some sites block temporary email; try a new or Premium address.</p></details>
 </section>
 
+<section>
+  <h2>Popular Guides</h2>
+  <div class="glist"><a class="gcard" href="/guide-what-is-temporary-email"><b>What Is a Temporary Email and When Should You Use One?</b><span>Read guide →</span></a><a class="gcard" href="/guide-avoid-spam"><b>How to Keep Your Real Inbox Free of Spam</b><span>Read guide →</span></a><a class="gcard" href="/guide-otp-not-received"><b>Not Receiving OTP or Verification Emails? 10 Fixes</b><span>Read guide →</span></a><a class="gcard" href="/guide-online-privacy"><b>Simple Online Privacy Habits Everyone Should Follow</b><span>Read guide →</span></a><a class="gcard" href="/guide-temp-mail-vs-alias"><b>Temporary Email vs Aliases vs a Second Gmail</b><span>Read guide →</span></a><a class="gcard" href="/guide-when-not-to-use-temp-mail"><b>When NOT to Use a Disposable Email</b><span>Read guide →</span></a></div>
+  <p style="text-align:center;margin-top:14px"><a href="/guides">All guides →</a></p>
+</section>
+
 <section style="border-top:0">
   <div class="pband">
     <h2 data-t="pT">⭐ TezMail Premium</h2>
@@ -165,7 +176,7 @@ footer a{color:var(--mut);margin:0 6px}
 </div>
 
 <div class="adbox" data-pos="bottom"></div>
-<footer><div class="wrap"><a href="/premium.html">Premium</a>·<a href="/about.html">About</a>·<a href="/privacy.html">Privacy</a>·<a href="/terms.html">Terms</a>·<a href="/contact.html">Contact</a><br>© 2026 TezMail</div></footer>
+<footer><div class="wrap"><a href="/premium.html">Premium</a>·<a href="/guides">Guides</a>·<a href="/about.html">About</a>·<a href="/privacy.html">Privacy</a>·<a href="/terms.html">Terms</a>·<a href="/contact.html">Contact</a><br>© 2026 TezMail</div></footer>
 <div class="toast" id="toast"></div>
 
 <script>
