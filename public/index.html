@@ -81,6 +81,7 @@ footer a{color:var(--mut);margin:0 6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ac2);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;transition:.25s;z-index:9;opacity:0}
 .toast.on{transform:translateX(-50%) translateY(0);opacity:1}
 @media(max-width:560px){.addrline{flex-direction:column;border-radius:18px;padding:14px;gap:12px}#addr{text-align:center;font-size:18px;width:100%}.copy1{width:100%;padding:12px}.copy1 .lbl{display:inline!important}.box{padding:22px 14px}.acts b{font-size:12px}.logo{font-size:18px}.logo svg{width:30px;height:23px}.nbtn{gap:6px}.icon{padding:7px 9px}.cols{display:none}.mail{grid-template-columns:1fr auto;grid-template-areas:"f t" "s s";gap:2px 10px}.mail .f{grid-area:f}.mail .s{grid-area:s;color:var(--mut)}.mail .tm{grid-area:t}.copy1 .lbl{display:none}}
+.adbox{max-width:760px;margin:16px auto;padding:0 16px;min-height:0;text-align:center}.adlabel{font-size:11px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -107,6 +108,7 @@ footer a{color:var(--mut);margin:0 6px}
   <div class="trust"><div><b>⚡ 2–5s</b><span>delivery</span></div><div><b>🔒 0</b><span>data stored</span></div><div><b>∞</b><span>addresses</span></div></div>
 </div></div>
 
+<div class="adbox" data-pos="top"></div>
 <div class="wrap">
   <div class="inbox">
     <div class="ihead"><b data-t="inbox">INBOX</b><span class="mut"><span class="live"></span><span id="status">…</span></span></div>
@@ -162,6 +164,7 @@ footer a{color:var(--mut);margin:0 6px}
 </section>
 </div>
 
+<div class="adbox" data-pos="bottom"></div>
 <footer><div class="wrap"><a href="/premium.html">Premium</a>·<a href="/about.html">About</a>·<a href="/privacy.html">Privacy</a>·<a href="/terms.html">Terms</a>·<a href="/contact.html">Contact</a><br>© 2026 TezMail</div></footer>
 <div class="toast" id="toast"></div>
 
@@ -196,4 +199,5 @@ $("mine").onchange=e=>{lastCount=-1;$("list").innerHTML=LOADING;setCur(e.target.
 const setTheme=l=>{document.body.classList.toggle("light",l);$("theme").textContent=l?"🌙":"☀️"};setTheme(localStorage.light==="1");$("theme").onclick=()=>{const l=!document.body.classList.contains("light");localStorage.light=l?"1":"0";setTheme(l)};
 (async()=>{if(cur)$("addr").textContent=cur;await loadMine();setInterval(()=>{if(!document.hidden)loadInbox()},5000)})();
 </script>
+<script src="/ads.js"></script>
 </body></html>
