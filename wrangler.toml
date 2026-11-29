@@ -1,15 +1,16 @@
 name = "tezmail"
 main = "src/worker.js"
 compatibility_date = "2024-11-01"
+workers_dev = false
+routes = [
+  { pattern = "tezmail.xyz", custom_domain = true }
+]
 
-[assets]
-directory = "./public"
-binding = "ASSETS"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "tezmail"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "ec458a6e-c422-4835-893f-014a354ac5b8"
 
 [vars]
 DOMAINS = "tezmail.xyz"

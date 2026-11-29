@@ -1,3 +1,4 @@
+import { STATIC } from "./static.js";
 // TezMail — receive-only temporary email on Cloudflare (Email Routing + Worker + D1)
 const WORDS = ["raju","tez","chai","sonu","mitra","dost","pinku","golu","babu","moti","sitara","chanda","suraj","bijli","tota","mor","kela","aam","gulab","neem"];
 const NAME_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
@@ -370,7 +371,7 @@ export default {
     if (url.pathname.startsWith("/api/")) {
       try { return await api(req, env, url); } catch (e) { return json({ error: "server", detail: String(e) }, 500); }
     }
-    return env.ASSETS.fetch(req);
+    return serveStatic(url.pathname);
   },
 
   async email(message, env) {
@@ -396,3 +397,13 @@ export default {
     await env.DB.prepare("DELETE FROM ratelimit WHERE window < ?").bind(Math.floor(now() / 3600) - 48).run();
   },
 };
+
+const CT = { html: "text/html; charset=utf-8", js: "application/javascript; charset=utf-8", css: "text/css; charset=utf-8" };
+function serveStatic(p) {
+  if (p === "/" || p === "") p = "/index.html";
+  if (!STATIC[p] && STATIC[p + ".html"]) p = p + ".html";
+  const body = STATIC[p];
+  if (body === undefined) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });
+  const ext = p.split(".").pop();
+  return new Response(body, { headers: { "content-type": CT[ext] || "text/plain", "cache-control": "public, max-age=300" } });
+}
