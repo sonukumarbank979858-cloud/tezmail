@@ -1,11 +1,11 @@
-// Fill these from Firebase Console → Project settings → your Web app, then redeploy.
-// WORKER_API is your Cloudflare Worker base URL (the site), e.g. https://tezmail.xyz
 window.TEZMAIL_CONFIG = {
   firebase: {
-    apiKey: "REPLACE_API_KEY",
-    authDomain: "REPLACE_PROJECT.firebaseapp.com",
-    projectId: "REPLACE_PROJECT_ID",
-    appId: "REPLACE_APP_ID"
+    apiKey: "AIzaSyBpvSrtT02GxA9Z4qgYmxF8OCspIXN5Dgk",
+    authDomain: "tezmail-admin.firebaseapp.com",
+    projectId: "tezmail-admin",
+    storageBucket: "tezmail-admin.firebasestorage.app",
+    messagingSenderId: "506755029878",
+    appId: "1:506755029878:web:541b9a184fb31983343857"
   },
   ADMIN_EMAIL: "sonukumarbank9876@gmail.com",
   WORKER_API: "https://tezmail.xyz"

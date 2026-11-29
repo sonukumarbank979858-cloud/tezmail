@@ -16,8 +16,8 @@ database_id = "ec458a6e-c422-4835-893f-014a354ac5b8"
 DOMAINS = "tezmail.xyz"
 MAX_MAIL_BYTES = "2000000"
 ADMIN_EMAIL = "sonukumarbank9876@gmail.com"
-FIREBASE_PROJECT_ID = "REPLACE_WITH_FIREBASE_PROJECT_ID"
-ADMIN_ORIGIN = "https://REPLACE.web.app"
+FIREBASE_PROJECT_ID = "tezmail-admin"
+ADMIN_ORIGIN = "https://tezmail.xyz"
 # Premium
 PREMIUM_DAYS = "30"
 PRICE_INR = "49"     # India, via Razorpay (UPI/cards)
