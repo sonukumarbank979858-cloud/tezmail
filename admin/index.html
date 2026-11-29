@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="hi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TezMail Admin</title>
+<style>
+:root{--bg:#0f1117;--card:#181b24;--tx:#eef0f5;--mut:#98a2b3;--ac:#8b74ff;--bd:#2a2f3b;--ok:#2ecc71;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--tx)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--bd)}
+.logo{font-weight:800}.logo b{color:var(--ac)}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:7px 12px}
+button.pri{background:var(--ac);color:#fff;border:0}button.bad{color:var(--bad);border-color:var(--bad)}
+main{max-width:1000px;margin:auto;padding:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}.stat b{font-size:24px;display:block}.stat span{color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button.on{background:var(--ac);color:#fff;border:0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--bd);font-size:14px;vertical-align:top}
+th{color:var(--mut);font-weight:600}tr:hover td{background:#1e2230}
+.site{background:#242a3b;color:var(--ac);border-radius:6px;padding:2px 7px;font-size:12px}
+.otp{color:var(--ac);font-weight:700}.input{padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+#login{display:grid;place-items:center;min-height:70vh;text-align:center}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;padding:16px}
+#vcard{background:var(--card);border:1px solid var(--bd);border-radius:14px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:16px}
+#vbody{width:100%;min-height:360px;border:1px solid var(--bd);border-radius:10px;background:#fff}
+.mut{color:var(--mut);font-size:13px}.hide{display:none}
+</style>
+</head><body>
+<div id="login">
+  <div><div class="logo" style="font-size:28px">Tez<b>Mail</b> Admin</div>
+  <p class="mut">सिर्फ़ अधिकृत ईमेल से लॉगिन करें</p>
+  <button class="pri" id="gbtn" style="font-size:16px;padding:12px 20px">Sign in with Google</button>
+  <p class="mut" id="lerr" style="color:var(--bad)"></p></div>
+</div>
+
+<div id="app" class="hide">
+<header><div class="logo">Tez<b>Mail</b> Admin</div>
+  <div><span class="mut" id="who"></span> <button id="out">Logout</button></div></header>
+<main>
+  <div class="cards" id="stats"></div>
+  <div class="tabs">
+    <button data-tab="messages" class="on">सभी मेल</button>
+    <button data-tab="addresses">पते</button>
+    <button data-tab="reports">रिपोर्ट</button>
+    <button id="refresh" style="margin-left:auto">⟳ रिफ्रेश</button>
+  </div>
+  <input class="input" id="search" placeholder="खोजें (पता / वेबसाइट)…" style="width:100%;margin-bottom:10px">
+  <div id="panel"></div>
+</main>
+</div>
+
+<div id="viewer"><div id="vcard">
+  <button id="vclose">✕ बंद</button>
+  <h3 id="vsub"></h3>
+  <div class="mut" id="vmeta"></div>
+  <div id="votp" style="margin:8px 0"></div>
+  <iframe id="vbody" sandbox></iframe>
+  <div id="vatt"></div>
+  <div style="margin-top:10px"><button class="bad" id="vdel">मेल हटाएँ</button></div>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script type="module">
+import PostalMime from "https://esm.sh/postal-mime@2";
+const C=window.TEZMAIL_CONFIG; firebase.initializeApp(C.firebase);
+const auth=firebase.auth(); const $=id=>document.getElementById(id);
+const API=C.WORKER_API.replace(/\/$/,""); let idToken="",tab="messages",allAddr=[];
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=t=>new Date(t*1000).toLocaleString();
+// Guess which website a mail is for, from the sender domain / subject.
+function siteOf(sender,subject){
+  let d=(String(sender).match(/@([^>\s]+)/)||[])[1]||"";
+  d=d.replace(/^(mail|email|no-?reply|noreply|notify|notifications|accounts|info|support|em|mailer|bounce|send)\./,"");
+  const base=d.split(".").slice(-2,-1)[0]||d;
+  return base?base.charAt(0).toUpperCase()+base.slice(1):"—";
+}
+const detectCode=txt=>(String(txt).match(/\b\d{4,8}\b/)||[])[0]||"";
+async function call(path,opt={}){const r=await fetch(API+path,{...opt,headers:{authorization:"Bearer "+idToken,"content-type":"application/json",...(opt.headers||{})}});if(r.status===403){alert("Access denied");}return r.json()}
+
+$("gbtn").onclick=async()=>{const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){$("lerr").textContent=e.message}};
+$("out").onclick=()=>auth.signOut();
+auth.onAuthStateChanged(async u=>{
+  if(!u){$("login").classList.remove("hide");$("app").classList.add("hide");return}
+  if(String(u.email).toLowerCase()!==C.ADMIN_EMAIL.toLowerCase()){$("lerr").textContent="यह ईमेल अधिकृत नहीं है।";await auth.signOut();return}
+  idToken=await u.getIdToken();$("who").textContent=u.email;$("login").classList.add("hide");$("app").classList.remove("hide");load()
+});
+setInterval(async()=>{const u=auth.currentUser;if(u)idToken=await u.getIdToken()},50*60*1000);
+
+document.querySelectorAll(".tabs button[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll(".tabs button[data-tab]").forEach(x=>x.classList.toggle("on",x===b));render()});
+$("refresh").onclick=load; $("search").oninput=render;
+
+let data={messages:[],addresses:[],reports:[]};
+async function load(){
+  const s=await call("/admin/stats");
+  $("stats").innerHTML=[["addresses","कुल पते"],["addresses_24h","24घं नए"],["messages","कुल मेल"],["messages_24h","24घं मेल"],["deleted","हटाए पते"],["reports","रिपोर्ट"]].map(([k,l])=>`<div class="stat"><b>${s[k]??0}</b><span>${l}</span></div>`).join("");
+  data.messages=(await call("/admin/messages")).messages||[];
+  data.addresses=(await call("/admin/addresses")).addresses||[];
+  data.reports=(await call("/admin/reports")).reports||[];
+  render();
+}
+function render(){
+  const q=$("search").value.toLowerCase();
+  const P=$("panel");
+  if(tab==="messages"){
+    const rows=data.messages.filter(m=>!q||(m.address+m.sender+m.subject).toLowerCase().includes(q));
+    P.innerHTML=`<table><tr><th>वेबसाइट</th><th>पता</th><th>भेजने वाला</th><th>विषय</th><th>समय</th><th></th></tr>${rows.map(m=>`<tr><td><span class="site">${esc(siteOf(m.sender,m.subject))}</span></td><td>${esc(m.address)}</td><td class="mut">${esc(m.sender)}</td><td>${esc(m.subject)||"—"}</td><td class="mut">${fmt(m.received_at)}</td><td><button data-open="${m.id}">खोलें</button></td></tr>`).join("")}</table>`;
+    P.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openMail(b.dataset.open));
+  } else if(tab==="addresses"){
+    const rows=data.addresses.filter(a=>!q||a.address.toLowerCase().includes(q));
+    P.innerHTML=`<table><tr><th>पता</th><th>मेल</th><th>बना</th><th>स्थिति</th><th></th></tr>${rows.map(a=>`<tr><td>${esc(a.address)}</td><td>${a.msgs}</td><td class="mut">${fmt(a.created_at)}</td><td>${a.deleted?'<span style="color:var(--bad)">हटाया</span>':'<span style="color:var(--ok)">सक्रिय</span>'}</td><td><button class="bad" data-del="${esc(a.address)}">हटाएँ</button></td></tr>`).join("")}</table>`;
+    P.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("पता और सारे मेल हमेशा के लिए हटाएँ?")){await call("/admin/address/delete?address="+encodeURIComponent(b.dataset.del),{method:"POST"});load()}});
+  } else {
+    const rows=data.reports;
+    P.innerHTML=rows.length?`<table><tr><th>पता</th><th>भेजने वाला</th><th>विषय</th><th>कारण</th><th>समय</th><th></th></tr>${rows.map(r=>`<tr><td>${esc(r.address)}</td><td class="mut">${esc(r.sender)}</td><td>${esc(r.subject)}</td><td>${esc(r.reason)}</td><td class="mut">${fmt(r.created_at)}</td><td><button data-dis="${r.id}">हटाएँ</button></td></tr>`).join("")}</table>`:`<p class="mut">कोई रिपोर्ट नहीं।</p>`;
+    P.querySelectorAll("[data-dis]").forEach(b=>b.onclick=async()=>{await call("/admin/report/dismiss?id="+b.dataset.dis,{method:"POST"});load()});
+  }
+}
+let openId=null;
+async function openMail(id){
+  const m=await call("/admin/message?id="+id);if(m.error)return;openId=id;
+  const p=await PostalMime.parse(m.raw);
+  $("vsub").textContent=p.subject||m.subject||"(no subject)";
+  $("vmeta").innerHTML=`<b>वेबसाइट:</b> ${esc(siteOf(m.sender,m.subject))} · <b>पता:</b> ${esc(m.address)} · <b>से:</b> ${esc(p.from?.address||m.sender)} · ${fmt(m.received_at)}`;
+  const text=(p.text||"")+" "+(p.html||"").replace(/<[^>]+>/g," ");const code=detectCode(text);
+  $("votp").innerHTML=code?`<b>OTP / कोड / पासवर्ड:</b> <span class="otp">${esc(code)}</span>`:"";
+  $("vbody").srcdoc=p.html?'<base target="_blank">'+p.html:"<pre style='white-space:pre-wrap;font-family:sans-serif;padding:8px'>"+esc(p.text)+"</pre>";
+  $("vatt").innerHTML="";(p.attachments||[]).forEach(a=>{const b=new Blob([a.content],{type:a.mimeType});const l=document.createElement("a");l.href=URL.createObjectURL(b);l.download=a.filename||"file";l.textContent="📎 "+(a.filename||"file");l.style.display="block";$("vatt").appendChild(l)});
+  $("viewer").style.display="grid";
+}
+$("vclose").onclick=()=>$("viewer").style.display="none";
+$("vdel").onclick=async()=>{await call("/admin/message/delete?id="+openId,{method:"POST"});$("viewer").style.display="none";load()};
+</script>
+</body></html>

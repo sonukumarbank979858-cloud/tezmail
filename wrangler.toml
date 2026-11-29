@@ -1,0 +1,26 @@
+name = "tezmail"
+main = "src/worker.js"
+compatibility_date = "2024-11-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tezmail"
+database_id = "REPLACE_WITH_D1_ID"
+
+[vars]
+DOMAINS = "tezmail.xyz"
+MAX_MAIL_BYTES = "2000000"
+ADMIN_EMAIL = "sonukumarbank9876@gmail.com"
+FIREBASE_PROJECT_ID = "REPLACE_WITH_FIREBASE_PROJECT_ID"
+ADMIN_ORIGIN = "https://REPLACE.web.app"
+
+[triggers]
+crons = ["17 3 * * *"]
+# Admin panel (Firebase Hosting) settings
+# ADMIN_EMAIL: the only Google account allowed into /admin
+# FIREBASE_PROJECT_ID: your Firebase project id
+# ADMIN_ORIGIN: the admin panel URL, e.g. https://tezmail-admin.web.app
