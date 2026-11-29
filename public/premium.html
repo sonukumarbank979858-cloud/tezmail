@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TezMail Premium — अपनी पसंद का ईमेल पता</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#151826;--mut:#667085;--ac:#5b3df5;--bd:#e4e7ec;--gold:#ffd400}
+.dark{--bg:#0f1117;--card:#181b24;--tx:#eef0f5;--mut:#98a2b3;--ac:#8b74ff;--bd:#2a2f3b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--tx)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;max-width:760px;margin:auto}
+.logo{font-weight:800;font-size:22px;color:var(--tx);text-decoration:none}.logo b{color:var(--ac)}
+main{max-width:760px;margin:auto;padding:0 14px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;margin-bottom:14px}
+h1{font-size:26px;margin:4px 0 6px}.mut{color:var(--mut);font-size:14px}
+.price{font-size:34px;font-weight:800}.price small{font-size:15px;color:var(--mut);font-weight:500}
+ul.f{list-style:none;padding:0;margin:12px 0}ul.f li{padding:9px 0 9px 32px;position:relative;border-bottom:1px solid var(--bd)}
+ul.f li:before{content:"✓";position:absolute;left:4px;top:7px;width:22px;height:22px;border-radius:50%;background:#12c48b;color:#fff;font-weight:800;text-align:center;line-height:22px;font-size:13px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:11px 16px}
+button.pri{background:var(--ac);color:#fff;border:0;width:100%;font-size:17px;font-weight:700}
+button.gold{background:var(--gold);color:#111;border:0;width:100%;font-size:17px;font-weight:700}
+input,select{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.addr{font-size:22px;font-weight:800;word-break:break-all;padding:12px;border:2px dashed var(--ac);border-radius:12px;text-align:center;margin:10px 0}
+.hide{display:none}.err{color:#e5484d}.ok{color:#12c48b}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:20px}footer a{color:var(--mut)}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">Tez<b>Mail</b></a><span class="mut">⭐ Premium</span></header>
+<main>
+<div class="card">
+  <h1>⭐ TezMail Premium</h1>
+  <p class="mut">अपनी पसंद का स्थायी ईमेल पता, सिर्फ़ आपके लिए।</p>
+  <div class="price" id="price">…</div>
+  <ul class="f">
+    <li>अपनी पसंद का नाम चुनें, जैसे <b>sonu@tezmail.xyz</b></li>
+    <li>पता सिर्फ़ आपका: कोई दूसरा यह नाम कभी नहीं ले सकेगा</li>
+    <li>Premium चालू रहने तक पता कभी ख़त्म नहीं होगा</li>
+    <li>किसी भी वेबसाइट का OTP और लॉगिन लिंक इसी इनबॉक्स में</li>
+    <li>मेल 30 दिन तक सुरक्षित (फ़्री में 7 दिन)</li>
+    <li>Google लॉगिन से किसी भी फ़ोन या कंप्यूटर पर वही इनबॉक्स</li>
+  </ul>
+  <p class="mut">एक Google खाते पर एक Premium पता मिलेगा। TezMail से मेल भेजा नहीं जा सकता, सिर्फ़ प्राप्त होता है।</p>
+</div>
+
+<div class="card" id="step-login">
+  <p>Premium लेने के लिए Google से लॉगिन करें। फ़्री इस्तेमाल के लिए लॉगिन की ज़रूरत नहीं।</p>
+  <button class="pri" id="gbtn">Google से लॉगिन करें</button>
+  <p class="err" id="lerr"></p>
+</div>
+
+<div class="card hide" id="step-pay">
+  <div class="row" style="justify-content:space-between"><span class="mut" id="who"></span><button id="out1">लॉगआउट</button></div>
+  <p id="paytext"></p>
+  <button class="gold" id="paybtn">Premium लें</button>
+  <p class="err" id="perr"></p>
+</div>
+
+<div class="card hide" id="step-claim">
+  <div class="row" style="justify-content:space-between"><span class="ok">⭐ Premium चालू</span><button id="out2">लॉगआउट</button></div>
+  <p class="mut" id="until"></p>
+  <p>अपना पता चुनें (ध्यान से चुनें, बाद में बदल नहीं सकेंगे):</p>
+  <div class="row"><input id="cname" placeholder="sonu" maxlength="30" style="flex:1;min-width:140px"><span>@</span><select id="cdom"></select></div>
+  <p class="mut" id="avail"></p>
+  <button class="pri" id="claimbtn">यह पता लें</button>
+  <p class="err" id="cerr"></p>
+</div>
+
+<div class="card hide" id="step-done">
+  <div class="row" style="justify-content:space-between"><span class="ok">⭐ Premium चालू</span><button id="out3">लॉगआउट</button></div>
+  <p class="mut" id="until2"></p>
+  <div class="mut">आपका Premium पता</div>
+  <div class="addr" id="myaddr"></div>
+  <button class="pri" id="openbox">इनबॉक्स खोलें</button>
+  <p class="mut" id="renew"></p>
+</div>
+</main>
+<footer><a href="/">होम</a> · <a href="/terms.html">Terms & Refund</a> · <a href="/privacy.html">Privacy</a> · <a href="/contact.html">Contact</a><br>© TezMail</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="/firebase-config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+if(localStorage.dark==="1")document.body.classList.add("dark");
+firebase.initializeApp(window.TEZMAIL_CONFIG.firebase);
+const auth=firebase.auth();let info=null,me=null;
+const show=id=>["step-login","step-pay","step-claim","step-done"].forEach(s=>$(s).classList.toggle("hide",s!==id));
+async function call(path,opt={}){const u=auth.currentUser;const h={"content-type":"application/json"};if(u)h.authorization="Bearer "+await u.getIdToken();const r=await fetch(path,{...opt,headers:h});return r.json()}
+const fmtDate=t=>new Date(t*1000).toLocaleDateString("hi-IN",{day:"numeric",month:"long",year:"numeric"});
+const priceText=p=>p.currency==="INR"?`₹${p.amount}`:`$${p.amount}`;
+
+async function boot(){
+  info=await call("/api/p/info");
+  $("price").innerHTML=`${priceText(info.price)} <small>/ ${info.days} दिन</small>`;
+  $("cdom").innerHTML=(info.domains||[]).map(d=>`<option>${d}</option>`).join("");
+}
+async function refresh(){
+  me=await call("/api/p/me");
+  if(me.error){show("step-login");return}
+  const untilTxt=me.lifetime?"Premium: हमेशा के लिए":`Premium ${fmtDate(me.premium_until)} तक`;
+  if(!me.active){
+    $("who").textContent=me.email;
+    $("paytext").innerHTML=me.address?`आपका पता <b>${me.address}</b> सुरक्षित है। Premium फिर चालू करें, मेल आने लगेंगे।`:`${priceText(info.price)} में ${info.days} दिन का Premium।`;
+    const ok=info.providers[info.price.provider];
+    $("paybtn").disabled=!ok;$("perr").textContent=ok?"":"पेमेंट जल्द शुरू होगा।";
+    show("step-pay");return;
+  }
+  if(!me.address){$("until").textContent=untilTxt;show("step-claim");return}
+  $("until2").textContent=untilTxt;$("myaddr").textContent=me.address;
+  $("renew").textContent=me.lifetime?"":"समय ख़त्म होने से पहले फिर से Premium लें, ताकि पता चालू रहे।";
+  show("step-done");
+}
+$("gbtn").onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){$("lerr").textContent=e.message}};
+["out1","out2","out3"].forEach(i=>$(i).onclick=()=>auth.signOut());
+auth.onAuthStateChanged(async u=>{if(!info)await boot();if(!u){show("step-login");return}refresh()});
+
+$("paybtn").onclick=async()=>{
+  $("perr").textContent="";
+  if(info.price.provider==="razorpay"){
+    const o=await call("/api/p/rzp/order",{method:"POST"});
+    if(o.error){$("perr").textContent="पेमेंट शुरू नहीं हो सका: "+o.error;return}
+    await new Promise((ok,no)=>{if(window.Razorpay)return ok();const s=document.createElement("script");s.src="https://checkout.razorpay.com/v1/checkout.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+    new Razorpay({key:o.key,order_id:o.order_id,amount:o.amount,currency:o.currency,name:"TezMail Premium",description:`${info.days} दिन`,prefill:{email:o.email},theme:{color:"#5b3df5"},
+      handler:async r=>{const v=await call("/api/p/rzp/verify",{method:"POST",body:JSON.stringify({order_id:r.razorpay_order_id,payment_id:r.razorpay_payment_id,signature:r.razorpay_signature})});
+        if(v.ok)refresh();else $("perr").textContent="पेमेंट जाँच नहीं हो सकी। पैसा कटा हो तो Contact पेज पर लिखें।"}}).open();
+  }else{
+    const o=await call("/api/p/lemon/checkout",{method:"POST"});
+    if(o.url)location.href=o.url;else $("perr").textContent="पेमेंट शुरू नहीं हो सका: "+(o.error||"");
+  }
+};
+let chk;$("cname").oninput=()=>{clearTimeout(chk);const n=$("cname").value.trim().toLowerCase();$("avail").textContent="";if(n.length<3)return;
+  chk=setTimeout(async()=>{const r=await call("/api/p/check?name="+encodeURIComponent(n));$("avail").innerHTML=r.free?`<span class="ok">✓ ${r.address} उपलब्ध है</span>`:`<span class="err">✗ ${r.address} पहले से लिया गया है</span>`},400)};
+$("claimbtn").onclick=async()=>{const n=$("cname").value.trim().toLowerCase();if(!n)return;
+  if(!confirm(`${n}@${$("cdom").value} लें? बाद में बदला नहीं जा सकेगा।`))return;
+  const r=await call("/api/p/claim",{method:"POST",body:JSON.stringify({name:n,domain:$("cdom").value})});
+  if(r.error){$("cerr").textContent=r.error==="taken"?"यह नाम पहले से लिया गया है।":r.error==="bad_name"?"3–30 अक्षर, अंक, . _ - ही चलेंगे।":r.error;return}refresh()};
+$("openbox").onclick=()=>{localStorage.tz_paddr=me.address;localStorage.tz_ptoken=me.token;localStorage.tz_cur=me.address;location.href="/"};
+if(new URLSearchParams(location.search).get("paid"))setTimeout(()=>auth.currentUser&&refresh(),4000);
+</script>
+</body></html>

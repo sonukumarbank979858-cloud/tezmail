@@ -28,7 +28,7 @@ footer a{color:var(--mut)}.hide{display:none}
 </head>
 <body>
 <header><div class="logo">Tez<b>Mail</b></div>
-<div class="row"><button id="lang">English</button><button id="theme">🌙</button></div></header>
+<div class="row"><a href="/premium.html"><button style="background:#ffd400;color:#111;border:0;font-weight:700">⭐ Premium</button></a><button id="lang">English</button><button id="theme">🌙</button></div></header>
 <main>
 <div class="card">
   <div class="mut" data-t="your">आपका अस्थायी ईमेल पता</div>
@@ -40,10 +40,7 @@ footer a{color:var(--mut)}.hide{display:none}
     <button id="del" data-t="del">पता हटाएँ</button>
   </div>
   <div id="qr"><img id="qrimg" alt="QR" width="180" height="180"></div>
-  <details style="margin-top:12px"><summary data-t="custom">अपना नाम चुनें</summary>
-    <div class="row" style="margin-top:8px"><input id="cname" placeholder="sonu123" maxlength="30">
-    <select id="cdom"></select><button id="cbtn" data-t="make">बनाएँ</button></div>
-  </details>
+  <p style="margin-top:12px;text-align:center"><a href="/premium.html" style="color:var(--ac);font-weight:600" data-t="custom">⭐ अपनी पसंद का पता चाहिए? Premium लें</a></p>
   <div class="row" style="margin-top:10px"><select id="mine"></select></div>
 </div>
 <div class="card">
@@ -60,20 +57,20 @@ footer a{color:var(--mut)}.hide{display:none}
 </div>
 <div class="card"><h2 data-t="whatT">TezMail क्या है?</h2><p data-t="whatP">TezMail एक मुफ़्त अस्थायी ईमेल सेवा है। किसी वेबसाइट पर साइन-अप करते समय अपना असली ईमेल देने की जगह यह पता दें, OTP या वेरिफिकेशन मेल यहीं पाएँ और स्पैम से बचें। TezMail से मेल भेजा नहीं जा सकता, सिर्फ़ प्राप्त किया जा सकता है।</p></div>
 </main>
-<footer><a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a> · <a href="/contact.html">Contact</a><br>© TezMail</footer>
+<footer><a href="/premium.html">Premium</a> · <a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/contact.html">Contact</a><br>© TezMail</footer>
 <script type="module">
 import PostalMime from "https://esm.sh/postal-mime@2";
-const T={en:{your:"Your temporary email address",copy:"Copy",new:"New address",del:"Delete address",custom:"Choose your own name",make:"Create",inbox:"Inbox",empty:"No mail yet. This page updates by itself.",back:"← Back",delmail:"Delete mail",report:"Report",whatT:"What is TezMail?",whatP:"TezMail is a free temporary email service. Use this address instead of your real email when signing up on websites, get OTPs and verification mails here, and stay away from spam. TezMail is receive-only.",copied:"Copied!",confirmDel:"Delete this address and its inbox? It can never be used again.",taken:"This name is taken. Try another.",bad:"Use 3–30 letters, numbers, . _ -",otp:"Code"},
+const T={en:{your:"Your temporary email address",copy:"Copy",new:"New address",del:"Delete address",custom:"⭐ Want an address of your choice? Get Premium",make:"Create",inbox:"Inbox",empty:"No mail yet. This page updates by itself.",back:"← Back",delmail:"Delete mail",report:"Report",whatT:"What is TezMail?",whatP:"TezMail is a free temporary email service. Use this address instead of your real email when signing up on websites, get OTPs and verification mails here, and stay away from spam. TezMail is receive-only.",copied:"Copied!",confirmDel:"Delete this address and its inbox? It can never be used again.",taken:"This name is taken. Try another.",bad:"Use 3–30 letters, numbers, . _ -",otp:"Code"},
 hi:{copied:"कॉपी हो गया!",confirmDel:"यह पता और इसका इनबॉक्स हटाएँ? यह पता दोबारा कभी नहीं मिलेगा।",taken:"यह नाम पहले से लिया गया है, कोई और चुनें।",bad:"3–30 अक्षर, अंक, . _ - ही चलेंगे",otp:"कोड"}};
 let lang=localStorage.lang||"hi";const hiText={};document.querySelectorAll("[data-t]").forEach(e=>hiText[e.dataset.t]=e.textContent);
 const t=k=>(lang==="en"?T.en[k]:(T.hi[k]||hiText[k]))||k;
 function applyLang(){document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("lang").textContent=lang==="hi"?"English":"हिंदी";document.documentElement.lang=lang}
 const $=id=>document.getElementById(id);
-let token=localStorage.tz_token||"",cur=localStorage.tz_cur||"",openId=null;
-const api=async(path,opt={})=>{const r=await fetch(path,{...opt,headers:{"content-type":"application/json","x-token":token,...(opt.headers||{})}});return r.json()};
+let token=localStorage.tz_token||"",paddr=localStorage.tz_paddr||"",ptoken=localStorage.tz_ptoken||"",cur=localStorage.tz_cur||"",openId=null;
+const api=async(path,opt={})=>{const tk=(paddr&&cur===paddr&&!path.startsWith("/api/new")&&!path.startsWith("/api/addresses"))?ptoken:token;const r=await fetch(path,{...opt,headers:{"content-type":"application/json","x-token":tk,...(opt.headers||{})}});return r.json()};
 async function newAddr(name="",domain=""){const r=await api("/api/new",{method:"POST",body:JSON.stringify({name,domain})});if(r.error){alert(r.error==="taken"?t("taken"):r.error==="bad_name"?t("bad"):r.error);return}token=r.token;localStorage.tz_token=token;setCur(r.address);loadMine()}
 function setCur(a){cur=a;localStorage.tz_cur=a;$("addr").textContent=a;$("qrimg").src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data="+encodeURIComponent(a);$("viewer").classList.add("hide");loadInbox()}
-async function loadMine(){const r=await api("/api/addresses");const s=$("mine");s.innerHTML="";(r.addresses||[]).forEach(a=>{const o=document.createElement("option");o.value=o.textContent=a.address;if(a.address===cur)o.selected=true;s.appendChild(o)});s.style.display=(r.addresses||[]).length>1?"":"none";if(!(r.addresses||[]).some(a=>a.address===cur)){if(r.addresses&&r.addresses.length)setCur(r.addresses[0].address);else newAddr()}}
+async function loadMine(){const r=await api("/api/addresses");if(paddr)(r.addresses=r.addresses||[]).unshift({address:paddr});const s=$("mine");s.innerHTML="";(r.addresses||[]).forEach(a=>{const o=document.createElement("option");o.value=a.address;o.textContent=(a.address===paddr?"⭐ ":"")+a.address;if(a.address===cur)o.selected=true;s.appendChild(o)});s.style.display=(r.addresses||[]).length>1?"":"none";if(!(r.addresses||[]).some(a=>a.address===cur)){if(r.addresses&&r.addresses.length)setCur(r.addresses[0].address);else newAddr()}}
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function loadInbox(){if(!cur)return;const r=await api("/api/inbox?address="+encodeURIComponent(cur));const L=$("list");if(!r.messages||!r.messages.length){L.innerHTML=`<p class="mut">${t("empty")}</p>`;}else L.innerHTML=r.messages.map(m=>`<div class="mail ${m.seen?"":"new"}" data-id="${m.id}"><div>${esc(m.subject)||"(no subject)"}</div><div class="mut">${esc(m.sender)} · ${new Date(m.received_at*1000).toLocaleString()}</div></div>`).join("");
 L.querySelectorAll(".mail").forEach(d=>d.onclick=()=>openMail(d.dataset.id));$("status").textContent="⟳ "+new Date().toLocaleTimeString()}
@@ -85,13 +82,12 @@ $("vatt").innerHTML="";(p.attachments||[]).forEach(a=>{const b=new Blob([a.conte
 $("viewer").classList.remove("hide");$("viewer").scrollIntoView({behavior:"smooth"});loadInbox()}
 $("copy").onclick=async()=>{await navigator.clipboard.writeText(cur);$("copy").textContent=t("copied");setTimeout(()=>$("copy").textContent=t("copy"),1500)};
 $("newbtn").onclick=()=>newAddr();$("qrbtn").onclick=()=>{$("qr").style.display=$("qr").style.display==="block"?"none":"block"};
-$("del").onclick=async()=>{if(!confirm(t("confirmDel")))return;await api("/api/delete?address="+encodeURIComponent(cur),{method:"POST"});cur="";localStorage.tz_cur="";loadMine()};
-$("cbtn").onclick=()=>{const n=$("cname").value.trim().toLowerCase();if(n)newAddr(n,$("cdom").value)};
+$("del").onclick=async()=>{if(cur===paddr){alert("⭐ Premium");return}if(!confirm(t("confirmDel")))return;await api("/api/delete?address="+encodeURIComponent(cur),{method:"POST"});cur="";localStorage.tz_cur="";loadMine()};
 $("mine").onchange=e=>setCur(e.target.value);$("back").onclick=()=>$("viewer").classList.add("hide");
 $("vdel").onclick=async()=>{await api(`/api/message/delete?address=${encodeURIComponent(cur)}&id=${openId}`,{method:"POST"});$("viewer").classList.add("hide");loadInbox()};
 $("vrep").onclick=async()=>{const r=prompt("Reason / कारण");if(r===null)return;await api("/api/report?address="+encodeURIComponent(cur),{method:"POST",body:JSON.stringify({id:openId,reason:r})});alert("✓")};
 $("lang").onclick=()=>{lang=lang==="hi"?"en":"hi";localStorage.lang=lang;applyLang();loadInbox()};
 const setTheme=d=>{document.body.classList.toggle("dark",d);$("theme").textContent=d?"☀️":"🌙"};setTheme(localStorage.dark==="1");$("theme").onclick=()=>{const d=!document.body.classList.contains("dark");localStorage.dark=d?"1":"0";setTheme(d)};
-(async()=>{applyLang();const d=await api("/api/domains");$("cdom").innerHTML=(d.domains||[]).map(x=>`<option>${x}</option>`).join("");if(cur)$("addr").textContent=cur;await loadMine();setInterval(()=>{if(!document.hidden)loadInbox()},7000)})();
+(async()=>{applyLang();if(cur)$("addr").textContent=cur;await loadMine();setInterval(()=>{if(!document.hidden)loadInbox()},7000)})();
 </script>
 </body></html>
