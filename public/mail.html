@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>मेल — TezMail</title>
+<meta name="theme-color" content="#12141c">
+<style>
+:root{--bg:#12141c;--bg2:#181b26;--card:#1c2030;--tx:#eef0f6;--mut:#9aa3b5;--ac:#7c5cff;--ac2:#18c79a;--bd:#2b3042;--gold:#ffd23f}
+.light{--bg:#f4f6fb;--bg2:#fff;--card:#fff;--tx:#141826;--mut:#5f6b80;--bd:#e3e7ef}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+.wrap{max-width:860px;margin:auto;padding:0 14px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:12px 0;gap:8px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px;text-decoration:none;color:var(--tx)}.logo b{color:var(--ac2)}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:9px 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;margin:18px 0;overflow:hidden}
+.mh{padding:18px 20px;border-bottom:1px solid var(--bd)}
+.mh h1{font-size:clamp(18px,4.8vw,24px);margin:0 0 10px;word-break:break-word}
+.meta{display:flex;gap:12px;align-items:center}
+.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.meta .n{font-weight:700;word-break:break-all}.mut{color:var(--mut);font-size:13px;word-break:break-all}
+.otpbox{margin:16px 20px 0;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--ac2) 15%,var(--card));border:1px solid color-mix(in srgb,var(--ac2) 45%,transparent);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.otp{font-size:30px;font-weight:900;letter-spacing:4px;color:var(--ac2)}
+.otpbox button{background:var(--ac2);color:#fff;border:0;font-weight:700;border-radius:999px}
+.body{padding:16px 20px}
+iframe{width:100%;min-height:60vh;border:0;border-radius:12px;background:#fff}
+#vatt a{display:inline-block;margin:6px 8px 0 0;padding:8px 12px;border:1px solid var(--bd);border-radius:10px;color:var(--tx);text-decoration:none}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 18px}
+.bad{color:#ff6b6b;border-color:#ff6b6b}
+.msg{text-align:center;padding:60px 20px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ac2);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;transition:.25s}.toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="/"><svg width="32" height="25" viewBox="0 0 36 28"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#18c79a"/></linearGradient></defs><rect width="36" height="28" rx="6" fill="url(#lg)"/><path d="M6 8l12 9 12-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>TEZ<b>MAIL</b></a>
+  <a href="/"><button id="back">← इनबॉक्स</button></a>
+</div></header>
+<div class="wrap"><div class="card" id="card"><div class="msg" id="state">लोड हो रहा है…</div></div></div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import PostalMime from "https://esm.sh/postal-mime@2";
+const $=id=>document.getElementById(id);const en=localStorage.lang==="en";
+if(localStorage.light==="1")document.body.classList.add("light");
+const L=en?{back:"← Inbox",nf:"Mail not found. It may have been deleted.",code:"Verification code",copy:"Copy",copied:"Copied!",del:"🗑 Delete mail",rep:"⚠ Report",confirm:"Delete this mail?",to:"To",reason:"Reason for report",done:"Thanks, reported."}:{back:"← इनबॉक्स",nf:"मेल नहीं मिला। शायद हटा दिया गया है।",code:"वेरिफिकेशन कोड",copy:"कॉपी",copied:"कॉपी हो गया!",del:"🗑 मेल हटाएँ",rep:"⚠ रिपोर्ट करें",confirm:"यह मेल हटाएँ?",to:"किसको",reason:"रिपोर्ट का कारण",done:"धन्यवाद, रिपोर्ट हो गया।"};
+$("back").textContent=L.back;
+const token=localStorage.tz_token||"",paddr=localStorage.tz_paddr||"",ptoken=localStorage.tz_ptoken||"",cur=localStorage.tz_cur||"";
+const id=new URLSearchParams(location.search).get("id")||"";
+const api=async(path,opt={})=>{const tk=(paddr&&cur===paddr)?ptoken:token;const r=await fetch(path,{...opt,headers:{"content-type":"application/json","x-token":tk}});return r.json()};
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const toast=m=>{const e=$("toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1600)};
+(async()=>{
+ const m=cur&&id?await api(`/api/message?address=${encodeURIComponent(cur)}&id=${encodeURIComponent(id)}`):{error:1};
+ if(m.error){$("state").textContent=L.nf;return}
+ const p=await PostalMime.parse(m.raw);
+ const fromName=p.from?.name||"",fromAddr=p.from?.address||m.sender;
+ const text=(p.text||"")+" "+(p.html||"").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ");
+ const otp=(text.match(/\b\d{4,8}\b/)||[])[0];
+ document.title=(p.subject||m.subject||"Mail")+" — TezMail";
+ $("card").innerHTML=`<div class="mh"><h1>${esc(p.subject||m.subject)||"(no subject)"}</h1>
+  <div class="meta"><div class="av">${esc((fromName||fromAddr||"?")[0].toUpperCase())}</div><div><div class="n">${esc(fromName||fromAddr)}</div><div class="mut">${esc(fromAddr)}</div><div class="mut">${L.to}: ${esc(cur)} · ${new Date(m.received_at*1000).toLocaleString()}</div></div></div></div>
+  ${otp?`<div class="otpbox"><div><div class="mut">${L.code}</div><div class="otp">${otp}</div></div><button id="cotp">${L.copy}</button></div>`:""}
+  <div class="body"><iframe id="vbody" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe><div id="vatt"></div></div>
+  <div class="bar"><button id="vdel" class="bad">${L.del}</button><button id="vrep">${L.rep}</button></div>`;
+ const f=$("vbody");f.srcdoc=p.html?'<base target="_blank"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:sans-serif;word-break:break-word}img{max-width:100%;height:auto}</style>'+p.html:"<pre style='white-space:pre-wrap;font-family:sans-serif'>"+esc(p.text)+"</pre>";
+ f.onload=()=>{try{f.style.height=Math.max(300,f.contentDocument.body.scrollHeight+30)+"px"}catch(e){}};
+ (p.attachments||[]).forEach(a=>{const b=new Blob([a.content],{type:a.mimeType});const l=document.createElement("a");l.href=URL.createObjectURL(b);l.download=a.filename||"file";l.textContent="📎 "+(a.filename||"file");$("vatt").appendChild(l)});
+ if(otp)$("cotp").onclick=async()=>{await navigator.clipboard.writeText(otp);toast(L.copied)};
+ $("vdel").onclick=async()=>{if(!confirm(L.confirm))return;await api(`/api/message/delete?address=${encodeURIComponent(cur)}&id=${encodeURIComponent(id)}`,{method:"POST"});location.href="/"};
+ $("vrep").onclick=async()=>{const r=prompt(L.reason);if(r===null)return;await api("/api/report?address="+encodeURIComponent(cur),{method:"POST",body:JSON.stringify({id,reason:r})});toast(L.done)};
+})();
+</script>
+</body></html>

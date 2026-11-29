@@ -3,91 +3,205 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TezMail — मुफ़्त अस्थायी ईमेल | Free Temp Mail</title>
-<meta name="description" content="TezMail: एक टैप में मुफ़्त अस्थायी ईमेल पता। OTP और वेरिफिकेशन मेल तुरंत पाएँ। Free disposable email, no signup.">
+<title>TezMail — मुफ़्त अस्थायी ईमेल | Free Temp Mail, Disposable Email</title>
+<meta name="description" content="TezMail: एक टैप में मुफ़्त अस्थायी ईमेल पता। OTP और वेरिफिकेशन मेल तुरंत पाएँ, स्पैम से बचें। Free temporary disposable email, no signup.">
+<meta name="theme-color" content="#12141c">
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--tx:#151826;--mut:#667085;--ac:#5b3df5;--bd:#e4e7ec}
-.dark{--bg:#0f1117;--card:#181b24;--tx:#eef0f5;--mut:#98a2b3;--ac:#8b74ff;--bd:#2a2f3b}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--tx)}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;max-width:900px;margin:auto}
-.logo{font-weight:800;font-size:22px}.logo b{color:var(--ac)}
-button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 14px}
-button.pri{background:var(--ac);color:#fff;border:0}
-main{max-width:900px;margin:auto;padding:0 14px 40px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px}
-.addr{font-size:20px;font-weight:700;word-break:break-all;padding:12px;border:2px dashed var(--ac);border-radius:12px;text-align:center;margin:10px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-input,select{font:inherit;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
-.mail{padding:12px;border-bottom:1px solid var(--bd);cursor:pointer}.mail:hover{background:var(--bg)}
-.mail.new{font-weight:700}.mut{color:var(--mut);font-size:13px}
-#viewer iframe{width:100%;min-height:420px;border:1px solid var(--bd);border-radius:10px;background:#fff}
-.otp{font-size:26px;font-weight:800;letter-spacing:3px;color:var(--ac)}
-#qr{display:none;text-align:center}footer{text-align:center;color:var(--mut);font-size:13px;padding:20px}
-footer a{color:var(--mut)}.hide{display:none}
+:root{--bg:#12141c;--bg2:#181b26;--card:#1c2030;--tx:#eef0f6;--mut:#9aa3b5;--ac:#7c5cff;--ac2:#18c79a;--bd:#2b3042;--gold:#ffd23f}
+.light{--bg:#f4f6fb;--bg2:#ffffff;--card:#ffffff;--tx:#141826;--mut:#5f6b80;--bd:#e3e7ef}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+a{color:var(--ac)}
+.wrap{max-width:960px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:12px 0;gap:8px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:22px;letter-spacing:.5px;text-decoration:none;color:var(--tx)}
+.logo b{color:var(--ac2)}
+.nbtn{display:flex;gap:8px;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:9px 14px;transition:.15s}
+button:hover{transform:translateY(-1px)}
+.prem{background:var(--gold);color:#111;border:0;font-weight:800;border-radius:999px;padding:9px 16px}
+.icon{padding:9px 11px}
+.hero{background:radial-gradient(900px 400px at 50% -10%,color-mix(in srgb,var(--ac) 35%,transparent),transparent 70%),radial-gradient(600px 300px at 90% 30%,color-mix(in srgb,var(--ac2) 18%,transparent),transparent 70%);padding:34px 0 28px}
+.box{border:2px dashed color-mix(in srgb,var(--mut) 45%,transparent);border-radius:22px;padding:26px 18px;max-width:640px;margin:auto;text-align:center;background:color-mix(in srgb,var(--card) 55%,transparent)}
+.box h1{margin:0 0 16px;font-size:clamp(22px,5vw,30px);font-weight:800}
+.addrline{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--bd);border-radius:999px;padding:8px 8px 8px 20px}
+#addr{flex:1;font-size:clamp(16px,4.6vw,21px);font-weight:700;word-break:break-all;text-align:left;user-select:all}
+.copy1{background:var(--ac2);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:700;white-space:nowrap}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.acts button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;padding:10px 6px;border-radius:14px}
+.acts span{font-size:20px}
+.tag{color:var(--mut);max-width:620px;margin:18px auto 0;text-align:center;font-size:15px}
+#qr{display:none;margin-top:14px}#qr img{background:#fff;padding:8px;border-radius:12px}
+#mine{margin-top:12px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);max-width:100%}
+.pcta{display:inline-block;margin-top:14px;font-weight:700;color:var(--gold);text-decoration:none}
+.inbox{max-width:760px;margin:26px auto;border:1px solid var(--bd);border-radius:18px;overflow:hidden;background:var(--card)}
+.ihead{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:#1f2333;color:#fff}
+.light .ihead{background:#1f2333}
+.ihead b{font-size:18px;letter-spacing:1px}
+.ihead .mut{color:#b9c0d0}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac2);margin-right:6px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(24,199,154,.6)}100%{box-shadow:0 0 0 10px rgba(24,199,154,0)}}
+.cols{display:grid;grid-template-columns:1.2fr 2fr 90px;gap:10px;padding:10px 20px;color:var(--mut);font-size:13px;border-bottom:1px solid var(--bd)}
+.mail{display:grid;grid-template-columns:1.2fr 2fr 90px;gap:10px;padding:14px 20px;border-bottom:1px solid var(--bd);cursor:pointer;text-decoration:none;color:var(--tx);align-items:center}
+.mail:hover{background:var(--bg2)}
+.mail .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail.new .s,.mail.new .f{font-weight:800}
+.mail.new .f:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:6px}
+.mail .tm{color:var(--mut);font-size:12px;text-align:right}
+.empty{text-align:center;padding:46px 20px;color:var(--mut)}
+.empty svg{animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty h3{color:var(--tx);margin:14px 0 4px;font-weight:600}
+section{padding:34px 0;border-top:1px solid var(--bd)}
+section h2{font-size:clamp(22px,5vw,30px);text-align:center;margin:0 0 14px}
+section p.lead{color:var(--mut);text-align:center;max-width:760px;margin:0 auto 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:20px}
+.feat{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px}
+.feat .e{font-size:28px}.feat h3{margin:8px 0 4px;font-size:17px}.feat p{margin:0;color:var(--mut);font-size:14px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:20px}
+.step{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;position:relative}
+.step:before{counter-increment:s;content:counter(s);position:absolute;top:-12px;left:16px;background:var(--ac);color:#fff;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+.step h3{margin:8px 0 4px;font-size:17px}.step p{margin:0;color:var(--mut);font-size:14px}
+details{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 18px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;list-style:none}summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--ac);font-size:20px;line-height:1}details[open] summary:after{content:"–"}
+details p{color:var(--mut);margin:10px 0 0}
+.pband{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 30%,var(--card)),var(--card));border:1px solid var(--bd);border-radius:20px;padding:24px;text-align:center}
+.pband h2{margin-top:0}
+footer{border-top:1px solid var(--bd);padding:26px 0;text-align:center;color:var(--mut);font-size:14px}
+footer a{color:var(--mut);margin:0 6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ac2);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;transition:.25s;z-index:9}
+.toast.on{transform:translateX(-50%) translateY(0)}
+@media(max-width:560px){.cols{display:none}.mail{grid-template-columns:1fr auto;grid-template-areas:"f t" "s s";gap:2px 10px}.mail .f{grid-area:f}.mail .s{grid-area:s;color:var(--mut)}.mail .tm{grid-area:t}.copy1 .lbl{display:none}}
 </style>
 </head>
 <body>
-<header><div class="logo">Tez<b>Mail</b></div>
-<div class="row"><a href="/premium.html"><button style="background:#ffd400;color:#111;border:0;font-weight:700">⭐ Premium</button></a><button id="lang">English</button><button id="theme">🌙</button></div></header>
-<main>
-<div class="card">
-  <div class="mut" data-t="your">आपका अस्थायी ईमेल पता</div>
-  <div class="addr" id="addr">…</div>
-  <div class="row">
-    <button class="pri" id="copy" data-t="copy">कॉपी करें</button>
-    <button id="newbtn" data-t="new">नया पता</button>
-    <button id="qrbtn">QR</button>
-    <button id="del" data-t="del">पता हटाएँ</button>
+<header><div class="wrap nav">
+  <a class="logo" href="/"><svg width="36" height="28" viewBox="0 0 36 28"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#18c79a"/></linearGradient></defs><rect width="36" height="28" rx="6" fill="url(#lg)"/><path d="M6 8l12 9 12-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>TEZ<b>MAIL</b></a>
+  <div class="nbtn"><a href="/premium.html"><button class="prem">⭐ Premium</button></a><button id="lang" class="icon">EN</button><button id="theme" class="icon">☀️</button></div>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <div class="box">
+    <h1 data-t="your">आपका अस्थायी ईमेल पता</h1>
+    <div class="addrline"><div id="addr">लोड हो रहा है…</div><button class="copy1" id="copy">📋 <span class="lbl" data-t="copy">कॉपी</span></button></div>
+    <div class="acts">
+      <button id="qrbtn"><span>▦</span><b data-t="qr">QR कोड</b></button>
+      <button id="refresh"><span>⟳</span><b data-t="refresh">रिफ्रेश</b></button>
+      <button id="newbtn"><span>✚</span><b data-t="new">नया पता</b></button>
+      <button id="del"><span>🗑</span><b data-t="del">हटाएँ</b></button>
+    </div>
+    <div id="qr"><img id="qrimg" alt="QR" width="170" height="170"></div>
+    <select id="mine" style="display:none"></select><br>
+    <a class="pcta" href="/premium.html" data-t="custom">⭐ अपनी पसंद का पता चाहिए? Premium लें</a>
   </div>
-  <div id="qr"><img id="qrimg" alt="QR" width="180" height="180"></div>
-  <p style="margin-top:12px;text-align:center"><a href="/premium.html" style="color:var(--ac);font-weight:600" data-t="custom">⭐ अपनी पसंद का पता चाहिए? Premium लें</a></p>
-  <div class="row" style="margin-top:10px"><select id="mine"></select></div>
+  <p class="tag" data-t="tag">स्पैम, विज्ञापन मेल और हैकिंग से बचें। अपना असली ईमेल सुरक्षित रखें। TezMail देता है मुफ़्त, सुरक्षित और गुमनाम अस्थायी ईमेल पता — बिना साइन-अप।</p>
+</div></div>
+
+<div class="wrap">
+  <div class="inbox">
+    <div class="ihead"><b data-t="inbox">इनबॉक्स</b><span class="mut"><span class="live"></span><span id="status">…</span></span></div>
+    <div class="cols"><span data-t="from">भेजने वाला</span><span data-t="subject">विषय</span><span style="text-align:right" data-t="time">समय</span></div>
+    <div id="list">
+      <div class="empty">
+        <svg width="120" height="120" viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="54" stroke="currentColor" stroke-opacity=".25" stroke-width="4" stroke-dasharray="70 18"/></svg>
+        <div style="margin-top:-82px;font-size:42px">✉️</div>
+        <h3 style="margin-top:34px" data-t="empty">आपका इनबॉक्स खाली है</h3>
+        <div data-t="waiting">आने वाले मेल का इंतज़ार… यह अपने आप अपडेट होता है</div>
+      </div>
+    </div>
+  </div>
 </div>
-<div class="card">
-  <div style="display:flex;justify-content:space-between"><b data-t="inbox">इनबॉक्स</b><span class="mut" id="status"></span></div>
-  <div id="list"><p class="mut" data-t="empty">अभी कोई मेल नहीं। यह पेज अपने आप अपडेट होता है।</p></div>
+
+<div class="wrap">
+<section>
+  <h2 data-t="whatT">अस्थायी (डिस्पोज़ेबल) ईमेल क्या है?</h2>
+  <p class="lead" data-t="whatP1">डिस्पोज़ेबल ईमेल एक मुफ़्त सेवा है जिससे आप एक अस्थायी पते पर मेल प्राप्त कर सकते हैं। इसे टेम्प मेल, फ़ेक मेल, बर्नर मेल या 10-मिनट मेल भी कहते हैं।</p>
+  <p class="lead" data-t="whatP2">कई वेबसाइट, ऐप, फ़ोरम और Wi-Fi कंटेंट देखने, डाउनलोड करने या कमेंट करने से पहले रजिस्ट्रेशन माँगते हैं। वहाँ अपना असली ईमेल देने के बजाय TezMail का पता दें, OTP यहीं पाएँ और बाद में स्पैम से बचे रहें।</p>
+</section>
+
+<section>
+  <h2 data-t="howT">TezMail कैसे इस्तेमाल करें</h2>
+  <div class="steps">
+    <div class="step"><h3 data-t="s1h">पता कॉपी करें</h3><p data-t="s1p">पेज खोलते ही आपका पता तैयार है। जब तक आप इसे न हटाएँ, यही पता इस डिवाइस पर बना रहता है।</p></div>
+    <div class="step"><h3 data-t="s2h">साइन-अप में डालें</h3><p data-t="s2p">किसी भी वेबसाइट या ऐप के फ़ॉर्म में यह पता पेस्ट करें।</p></div>
+    <div class="step"><h3 data-t="s3h">मेल यहीं पढ़ें</h3><p data-t="s3p">मेल कुछ ही सेकंड में इनबॉक्स में आता है। उस पर टैप करें, वह अलग पेज पर खुलेगा और OTP ऊपर दिखेगा।</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 data-t="featT">क्यों TezMail?</h2>
+  <div class="grid">
+    <div class="feat"><div class="e">⚡</div><h3 data-t="f1h">तुरंत मेल</h3><p data-t="f1p">Cloudflare के तेज़ नेटवर्क पर, मेल कुछ ही सेकंड में पहुँचता है।</p></div>
+    <div class="feat"><div class="e">🔐</div><h3 data-t="f2h">पूरी तरह गुमनाम</h3><p data-t="f2p">न नाम, न फ़ोन नंबर, न साइन-अप। आपकी पहचान सुरक्षित।</p></div>
+    <div class="feat"><div class="e">🔢</div><h3 data-t="f3h">OTP अपने आप</h3><p data-t="f3p">मेल में आया वेरिफिकेशन कोड बड़े अक्षरों में अलग दिखता है, एक टैप में कॉपी।</p></div>
+    <div class="feat"><div class="e">📌</div><h3 data-t="f4h">पता बना रहता है</h3><p data-t="f4p">पेज बंद करके दोबारा खोलें, वही पता और वही इनबॉक्स मिलेगा।</p></div>
+    <div class="feat"><div class="e">📎</div><h3 data-t="f5h">अटैचमेंट भी</h3><p data-t="f5p">मेल के साथ आई फ़ाइलें सीधे डाउनलोड करें।</p></div>
+    <div class="feat"><div class="e">⭐</div><h3 data-t="f6h">Premium पता</h3><p data-t="f6p">अपनी पसंद का नाम, ज़्यादा दिन तक मेल सुरक्षित और किसी भी डिवाइस से लॉगिन।</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 data-t="faqT">अक्सर पूछे जाने वाले सवाल</h2>
+  <details><summary data-t="q1">क्या TezMail मुफ़्त है?</summary><p data-t="a1">हाँ। अस्थायी पता बनाना और मेल पढ़ना पूरी तरह मुफ़्त है। Premium वैकल्पिक है।</p></details>
+  <details><summary data-t="q2">मेल कितने दिन तक रहते हैं?</summary><p data-t="a2">मुफ़्त पते के मेल 7 दिन और Premium पते के मेल 30 दिन तक रहते हैं, फिर अपने आप हट जाते हैं।</p></details>
+  <details><summary data-t="q3">क्या मैं इस पते से मेल भेज सकता हूँ?</summary><p data-t="a3">नहीं। सुरक्षा के लिए TezMail सिर्फ़ मेल प्राप्त करता है, भेजता नहीं।</p></details>
+  <details><summary data-t="q4">पेज बंद करने पर पता बदल जाएगा?</summary><p data-t="a4">नहीं। यह पता इसी ब्राउज़र में सेव रहता है। जब तक आप “हटाएँ” न दबाएँ या ब्राउज़र डेटा साफ़ न करें, यही पता रहेगा।</p></details>
+  <details><summary data-t="q5">क्या मेरा डेटा सुरक्षित है?</summary><p data-t="a5">हम कोई निजी जानकारी नहीं माँगते। मेल सिर्फ़ उसी डिवाइस पर दिखते हैं जिसने पता बनाया। बैंक या ज़रूरी खातों के लिए अस्थायी ईमेल न इस्तेमाल करें।</p></details>
+  <details><summary data-t="q6">मेल नहीं आ रहा, क्या करूँ?</summary><p data-t="a6">पता सही कॉपी हुआ है, जाँच लें और कुछ सेकंड रुकें। कुछ वेबसाइट अस्थायी ईमेल ब्लॉक करती हैं; तब नया पता या Premium पता आज़माएँ।</p></details>
+</section>
+
+<section style="border-top:0">
+  <div class="pband">
+    <h2 data-t="pT">⭐ TezMail Premium</h2>
+    <p class="lead" data-t="pP">अपनी पसंद का पता (जैसे rahul@tezmail.xyz), 30 दिन तक मेल सुरक्षित, और Google से किसी भी फ़ोन पर वही इनबॉक्स।</p>
+    <a href="/premium.html"><button class="prem" data-t="pBtn">Premium देखें</button></a>
+  </div>
+</section>
 </div>
-<div class="card hide" id="viewer">
-  <button id="back" data-t="back">← वापस</button>
-  <h3 id="vsub"></h3><div class="mut" id="vfrom"></div>
-  <div id="votp"></div>
-  <iframe id="vbody" sandbox></iframe>
-  <div id="vatt"></div>
-  <div class="row" style="margin-top:10px"><button id="vdel" data-t="delmail">मेल हटाएँ</button><button id="vrep" data-t="report">रिपोर्ट करें</button></div>
-</div>
-<div class="card"><h2 data-t="whatT">TezMail क्या है?</h2><p data-t="whatP">TezMail एक मुफ़्त अस्थायी ईमेल सेवा है। किसी वेबसाइट पर साइन-अप करते समय अपना असली ईमेल देने की जगह यह पता दें, OTP या वेरिफिकेशन मेल यहीं पाएँ और स्पैम से बचें। TezMail से मेल भेजा नहीं जा सकता, सिर्फ़ प्राप्त किया जा सकता है।</p></div>
-</main>
-<footer><a href="/premium.html">Premium</a> · <a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/contact.html">Contact</a><br>© TezMail</footer>
-<script type="module">
-import PostalMime from "https://esm.sh/postal-mime@2";
-const T={en:{your:"Your temporary email address",copy:"Copy",new:"New address",del:"Delete address",custom:"⭐ Want an address of your choice? Get Premium",make:"Create",inbox:"Inbox",empty:"No mail yet. This page updates by itself.",back:"← Back",delmail:"Delete mail",report:"Report",whatT:"What is TezMail?",whatP:"TezMail is a free temporary email service. Use this address instead of your real email when signing up on websites, get OTPs and verification mails here, and stay away from spam. TezMail is receive-only.",copied:"Copied!",confirmDel:"Delete this address and its inbox? It can never be used again.",taken:"This name is taken. Try another.",bad:"Use 3–30 letters, numbers, . _ -",otp:"Code"},
-hi:{copied:"कॉपी हो गया!",confirmDel:"यह पता और इसका इनबॉक्स हटाएँ? यह पता दोबारा कभी नहीं मिलेगा।",taken:"यह नाम पहले से लिया गया है, कोई और चुनें।",bad:"3–30 अक्षर, अंक, . _ - ही चलेंगे",otp:"कोड"}};
+
+<footer><div class="wrap"><a href="/premium.html">Premium</a>·<a href="/about.html">About</a>·<a href="/privacy.html">Privacy</a>·<a href="/terms.html">Terms</a>·<a href="/contact.html">Contact</a><br>© 2026 TezMail</div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const T={en:{your:"Your Temporary Email Address",copy:"Copy",qr:"QR code",refresh:"Refresh",new:"New",del:"Delete",custom:"⭐ Want an address of your choice? Get Premium",
+tag:"Forget spam, advertising mail, hacking and bots. Keep your real inbox clean and safe. TezMail gives you a free, secure, anonymous temporary email address — no signup.",
+inbox:"INBOX",from:"Sender",subject:"Subject",time:"Time",empty:"Your inbox is empty",waiting:"Waiting for incoming emails… updates by itself",
+whatT:"What is a disposable temporary email?",whatP1:"Disposable email is a free service that lets you receive mail at a temporary address. It's also called temp mail, fake mail, burner mail or 10-minute mail.",
+whatP2:"Many websites, apps, forums and Wi-Fi hotspots ask you to register before you can view content, download or comment. Give them a TezMail address instead of your real one, get the OTP here, and stay free of spam later.",
+howT:"How to use TezMail",s1h:"Copy the address",s1p:"Your address is ready as soon as the page opens. It stays on this device until you delete it.",s2h:"Paste it into the signup",s2p:"Paste the address into any website or app form.",s3h:"Read the mail here",s3p:"Mail lands in the inbox within seconds. Tap it to open on its own page, with the OTP shown on top.",
+featT:"Why TezMail?",f1h:"Instant delivery",f1p:"Running on Cloudflare's fast network, mail arrives in seconds.",f2h:"Fully anonymous",f2p:"No name, no phone number, no signup.",f3h:"OTP auto-detect",f3p:"The verification code is shown large and copies in one tap.",f4h:"Address stays",f4p:"Close the page and come back: same address, same inbox.",f5h:"Attachments too",f5p:"Download files that come with a mail.",f6h:"Premium address",f6p:"A name of your choice, mail kept longer, sign in from any device.",
+faqT:"Frequently asked questions",q1:"Is TezMail free?",a1:"Yes. Creating a temporary address and reading mail is completely free. Premium is optional.",q2:"How long is mail kept?",a2:"Mail on free addresses is kept 7 days and on Premium addresses 30 days, then removed automatically.",q3:"Can I send mail from this address?",a3:"No. For safety, TezMail only receives mail.",q4:"Will my address change if I close the page?",a4:"No. It's saved in this browser and stays until you press Delete or clear browser data.",q5:"Is my data safe?",a5:"We ask for no personal information. Mail shows only on the device that created the address. Don't use temporary email for banking or important accounts.",q6:"Mail isn't arriving — what now?",a6:"Check the address was copied correctly and wait a few seconds. Some sites block temporary email; try a new or Premium address.",
+pT:"⭐ TezMail Premium",pP:"An address of your choice (like rahul@tezmail.xyz), mail kept 30 days, and the same inbox on any phone via Google.",pBtn:"See Premium",
+copied:"Copied!",confirmDel:"Delete this address and its inbox? It can never be used again.",loading:"Loading…",nosub:"(no subject)",newmade:"New address ready"},
+hi:{copied:"कॉपी हो गया!",confirmDel:"यह पता और इसका इनबॉक्स हटाएँ? यह पता दोबारा कभी नहीं मिलेगा।",loading:"लोड हो रहा है…",nosub:"(कोई विषय नहीं)",newmade:"नया पता तैयार"}};
+const $=id=>document.getElementById(id);
 let lang=localStorage.lang||"hi";const hiText={};document.querySelectorAll("[data-t]").forEach(e=>hiText[e.dataset.t]=e.textContent);
 const t=k=>(lang==="en"?T.en[k]:(T.hi[k]||hiText[k]))||k;
-function applyLang(){document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("lang").textContent=lang==="hi"?"English":"हिंदी";document.documentElement.lang=lang}
-const $=id=>document.getElementById(id);
-let token=localStorage.tz_token||"",paddr=localStorage.tz_paddr||"",ptoken=localStorage.tz_ptoken||"",cur=localStorage.tz_cur||"",openId=null;
+function applyLang(){document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("lang").textContent=lang==="hi"?"EN":"हिं";document.documentElement.lang=lang}
+let token=localStorage.tz_token||"",paddr=localStorage.tz_paddr||"",ptoken=localStorage.tz_ptoken||"",cur=localStorage.tz_cur||"";
 const api=async(path,opt={})=>{const tk=(paddr&&cur===paddr&&!path.startsWith("/api/new")&&!path.startsWith("/api/addresses"))?ptoken:token;const r=await fetch(path,{...opt,headers:{"content-type":"application/json","x-token":tk,...(opt.headers||{})}});return r.json()};
-async function newAddr(name="",domain=""){const r=await api("/api/new",{method:"POST",body:JSON.stringify({name,domain})});if(r.error){alert(r.error==="taken"?t("taken"):r.error==="bad_name"?t("bad"):r.error);return}token=r.token;localStorage.tz_token=token;setCur(r.address);loadMine()}
-function setCur(a){cur=a;localStorage.tz_cur=a;$("addr").textContent=a;$("qrimg").src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data="+encodeURIComponent(a);$("viewer").classList.add("hide");loadInbox()}
-async function loadMine(){const r=await api("/api/addresses");if(paddr)(r.addresses=r.addresses||[]).unshift({address:paddr});const s=$("mine");s.innerHTML="";(r.addresses||[]).forEach(a=>{const o=document.createElement("option");o.value=a.address;o.textContent=(a.address===paddr?"⭐ ":"")+a.address;if(a.address===cur)o.selected=true;s.appendChild(o)});s.style.display=(r.addresses||[]).length>1?"":"none";if(!(r.addresses||[]).some(a=>a.address===cur)){if(r.addresses&&r.addresses.length)setCur(r.addresses[0].address);else newAddr()}}
+const toast=m=>{const e=$("toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1600)};
+async function newAddr(){const r=await api("/api/new",{method:"POST",body:JSON.stringify({})});if(r.error){toast(r.error);return}token=r.token;localStorage.tz_token=token;setCur(r.address);loadMine()}
+function setCur(a){cur=a;localStorage.tz_cur=a;$("addr").textContent=a;$("qrimg").src="https://api.qrserver.com/v1/create-qr-code/?size=170x170&data="+encodeURIComponent(a);loadInbox()}
+async function loadMine(){const r=await api("/api/addresses");const list=r.addresses||[];if(paddr)list.unshift({address:paddr});const s=$("mine");s.innerHTML="";list.forEach(a=>{const o=document.createElement("option");o.value=a.address;o.textContent=(a.address===paddr?"⭐ ":"")+a.address;if(a.address===cur)o.selected=true;s.appendChild(o)});s.style.display=list.length>1?"":"none";
+ if(!list.some(a=>a.address===cur)){if(list.length)setCur(list[0].address);else newAddr()}else setCur(cur)}
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-async function loadInbox(){if(!cur)return;const r=await api("/api/inbox?address="+encodeURIComponent(cur));const L=$("list");if(!r.messages||!r.messages.length){L.innerHTML=`<p class="mut">${t("empty")}</p>`;}else L.innerHTML=r.messages.map(m=>`<div class="mail ${m.seen?"":"new"}" data-id="${m.id}"><div>${esc(m.subject)||"(no subject)"}</div><div class="mut">${esc(m.sender)} · ${new Date(m.received_at*1000).toLocaleString()}</div></div>`).join("");
-L.querySelectorAll(".mail").forEach(d=>d.onclick=()=>openMail(d.dataset.id));$("status").textContent="⟳ "+new Date().toLocaleTimeString()}
-async function openMail(id){const m=await api(`/api/message?address=${encodeURIComponent(cur)}&id=${id}`);if(m.error)return;openId=id;const p=await PostalMime.parse(m.raw);
-$("vsub").textContent=p.subject||m.subject||"";$("vfrom").textContent=(p.from?.name?p.from.name+" ":"")+"<"+(p.from?.address||m.sender)+">";
-const text=(p.text||"")+" "+(p.html||"").replace(/<[^>]+>/g," ");const otp=(text.match(/\b\d{4,8}\b/)||[])[0];$("votp").innerHTML=otp?`<div class="mut">${t("otp")}</div><div class="otp">${otp}</div>`:"";
-$("vbody").srcdoc=p.html?'<base target="_blank">'+p.html:"<pre style='white-space:pre-wrap;font-family:sans-serif'>"+esc(p.text)+"</pre>";
-$("vatt").innerHTML="";(p.attachments||[]).forEach(a=>{const b=new Blob([a.content],{type:a.mimeType});const l=document.createElement("a");l.href=URL.createObjectURL(b);l.download=a.filename||"file";l.textContent="📎 "+(a.filename||"file");l.style.display="block";$("vatt").appendChild(l)});
-$("viewer").classList.remove("hide");$("viewer").scrollIntoView({behavior:"smooth"});loadInbox()}
-$("copy").onclick=async()=>{await navigator.clipboard.writeText(cur);$("copy").textContent=t("copied");setTimeout(()=>$("copy").textContent=t("copy"),1500)};
-$("newbtn").onclick=()=>newAddr();$("qrbtn").onclick=()=>{$("qr").style.display=$("qr").style.display==="block"?"none":"block"};
-$("del").onclick=async()=>{if(cur===paddr){alert("⭐ Premium");return}if(!confirm(t("confirmDel")))return;await api("/api/delete?address="+encodeURIComponent(cur),{method:"POST"});cur="";localStorage.tz_cur="";loadMine()};
-$("mine").onchange=e=>setCur(e.target.value);$("back").onclick=()=>$("viewer").classList.add("hide");
-$("vdel").onclick=async()=>{await api(`/api/message/delete?address=${encodeURIComponent(cur)}&id=${openId}`,{method:"POST"});$("viewer").classList.add("hide");loadInbox()};
-$("vrep").onclick=async()=>{const r=prompt("Reason / कारण");if(r===null)return;await api("/api/report?address="+encodeURIComponent(cur),{method:"POST",body:JSON.stringify({id:openId,reason:r})});alert("✓")};
+const emptyHTML=$("list").innerHTML;
+const fmt=s=>{const d=new Date(s*1000),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString()};
+let lastCount=-1;
+async function loadInbox(){if(!cur)return;const r=await api("/api/inbox?address="+encodeURIComponent(cur));const L=$("list");const ms=r.messages||[];
+ if(!ms.length){L.innerHTML=emptyHTML;applyLang()}else L.innerHTML=ms.map(m=>`<a class="mail ${m.seen?"":"new"}" href="/mail.html?id=${encodeURIComponent(m.id)}"><span class="f s">${esc(String(m.sender).replace(/<.*>/,"").trim()||m.sender)}</span><span class="s">${esc(m.subject)||t("nosub")}</span><span class="tm">${fmt(m.received_at)}</span></a>`).join("");
+ if(lastCount>=0&&ms.length>lastCount&&navigator.vibrate)navigator.vibrate(120);lastCount=ms.length;
+ $("status").textContent=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(cur)}catch(e){const r=document.createRange();r.selectNode($("addr"));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy")}toast(t("copied"))};
+$("newbtn").onclick=async()=>{await newAddr();toast(t("newmade"))};$("refresh").onclick=()=>loadInbox();
+$("qrbtn").onclick=()=>{$("qr").style.display=$("qr").style.display==="block"?"none":"block"};
+$("del").onclick=async()=>{if(cur===paddr){toast("⭐ Premium");return}if(!confirm(t("confirmDel")))return;await api("/api/delete?address="+encodeURIComponent(cur),{method:"POST"});cur="";localStorage.tz_cur="";lastCount=-1;loadMine()};
+$("mine").onchange=e=>{lastCount=-1;setCur(e.target.value)};
 $("lang").onclick=()=>{lang=lang==="hi"?"en":"hi";localStorage.lang=lang;applyLang();loadInbox()};
-const setTheme=d=>{document.body.classList.toggle("dark",d);$("theme").textContent=d?"☀️":"🌙"};setTheme(localStorage.dark==="1");$("theme").onclick=()=>{const d=!document.body.classList.contains("dark");localStorage.dark=d?"1":"0";setTheme(d)};
-(async()=>{applyLang();if(cur)$("addr").textContent=cur;await loadMine();setInterval(()=>{if(!document.hidden)loadInbox()},7000)})();
+const setTheme=l=>{document.body.classList.toggle("light",l);$("theme").textContent=l?"🌙":"☀️"};setTheme(localStorage.light==="1");$("theme").onclick=()=>{const l=!document.body.classList.contains("light");localStorage.light=l?"1":"0";setTheme(l)};
+(async()=>{applyLang();$("addr").textContent=cur||t("loading");await loadMine();setInterval(()=>{if(!document.hidden)loadInbox()},6000)})();
 </script>
 </body></html>

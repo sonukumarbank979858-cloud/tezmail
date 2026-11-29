@@ -83,7 +83,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px}footer a{c
 <script src="/firebase-config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-if(localStorage.dark==="1")document.body.classList.add("dark");
+if(localStorage.light!=="1")document.body.classList.add("dark");
 firebase.initializeApp(window.TEZMAIL_CONFIG.firebase);
 const auth=firebase.auth();let info=null,me=null;
 const show=id=>["step-login","step-pay","step-claim","step-done"].forEach(s=>$(s).classList.toggle("hide",s!==id));
