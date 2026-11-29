@@ -230,7 +230,7 @@ async function lemonWebhook(req, env) {
 // ---------- Admin API (Firebase Google sign-in, one allowed email) ----------
 let JWKS = null, JWKS_AT = 0;
 const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
-async function verifyIdToken(env, idToken) {
+async function verifyIdToken(env, idToken, allowPassword) {
   const [h, p, sig] = (idToken || "").split(".");
   if (!sig) return null;
   const header = JSON.parse(new TextDecoder().decode(b64u(h)));
@@ -246,11 +246,12 @@ async function verifyIdToken(env, idToken) {
   const t = now();
   if (!ok || payload.aud !== env.FIREBASE_PROJECT_ID || payload.iss !== "https://securetoken.google.com/" + env.FIREBASE_PROJECT_ID) return null;
   if (payload.exp < t || payload.iat > t + 300) return null;
-  if (!payload.email_verified || !payload.email) return null;
+  const pw = allowPassword && payload.firebase && payload.firebase.sign_in_provider === "password";
+  if (!payload.email || (!payload.email_verified && !pw)) return null;
   return payload;
 }
 async function verifyFirebase(env, idToken) {
-  const u = await verifyIdToken(env, idToken).catch(() => null);
+  const u = await verifyIdToken(env, idToken, true).catch(() => null);
   if (!u || String(u.email).toLowerCase() !== env.ADMIN_EMAIL.toLowerCase()) return null;
   return u;
 }

@@ -29,7 +29,12 @@ th{color:var(--mut);font-weight:600}tr:hover td{background:#1e2230}
 <div id="login">
   <div><div class="logo" style="font-size:28px">Tez<b>Mail</b> Admin</div>
   <p class="mut">सिर्फ़ अधिकृत ईमेल से लॉगिन करें</p>
-  <button class="pri" id="gbtn" style="font-size:16px;padding:12px 20px">Sign in with Google</button>
+  <form id="lform" style="display:flex;flex-direction:column;gap:10px;max-width:320px;margin:0 auto">
+    <input id="lemail" type="email" placeholder="ईमेल" autocomplete="username" required style="padding:12px;border-radius:10px;border:1px solid #333;background:#1a1a22;color:inherit;font-size:16px">
+    <input id="lpass" type="password" placeholder="पासवर्ड" autocomplete="current-password" required style="padding:12px;border-radius:10px;border:1px solid #333;background:#1a1a22;color:inherit;font-size:16px">
+    <button class="pri" id="gbtn" type="submit" style="font-size:16px;padding:12px 20px">लॉगिन</button>
+    <a href="#" id="lforgot" style="font-size:14px;opacity:.8">पासवर्ड भूल गए?</a>
+  </form>
   <p class="mut" id="lerr" style="color:var(--bad)"></p></div>
 </div>
 
@@ -80,7 +85,12 @@ function siteOf(sender,subject){
 const detectCode=txt=>(String(txt).match(/\b\d{4,8}\b/)||[])[0]||"";
 async function call(path,opt={}){const r=await fetch(API+path,{...opt,headers:{authorization:"Bearer "+idToken,"content-type":"application/json",...(opt.headers||{})}});if(r.status===403){alert("Access denied");}return r.json()}
 
-$("gbtn").onclick=async()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({login_hint:C.ADMIN_EMAIL,prompt:"select_account"});try{await auth.signInWithPopup(p)}catch(e){$("lerr").textContent=e.message}};
+$("lform").onsubmit=async(ev)=>{ev.preventDefault();$("lerr").textContent="";const em=$("lemail").value.trim(),pw=$("lpass").value;
+  if(em.toLowerCase()!==C.ADMIN_EMAIL.toLowerCase()){$("lerr").textContent="यह ईमेल अधिकृत नहीं है।";return}
+  try{await auth.signInWithEmailAndPassword(em,pw)}catch(e){
+    try{await auth.createUserWithEmailAndPassword(em,pw)}catch(e2){$("lerr").textContent=(e2.code==="auth/weak-password")?"पासवर्ड कम से कम 6 अक्षर का हो।":"ईमेल या पासवर्ड गलत है।"}
+  }};
+$("lforgot").onclick=async()=>{try{await auth.sendPasswordResetEmail(C.ADMIN_EMAIL);$("lerr").textContent="पासवर्ड रीसेट लिंक "+C.ADMIN_EMAIL+" पर भेजा गया।"}catch(e){$("lerr").textContent=e.message}};
 $("out").onclick=()=>auth.signOut();
 auth.onAuthStateChanged(async u=>{
   if(!u){$("login").classList.remove("hide");$("app").classList.add("hide");return}
