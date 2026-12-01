@@ -104,6 +104,7 @@ details p{color:var(--mut);margin:10px 0 0}
       <p>Sign in with Google to get Premium. No sign-in is needed for free use.</p>
       <button class="pri" id="gbtn">Sign in with Google</button>
       <p class="err" id="lerr"></p>
+      <a href="/" class="freelink"><button style="width:100%;margin-top:10px">✉️ Free random inbox (unlimited)</button></a>
     </div>
 
     <div class="card hide" id="step-pay">
@@ -111,16 +112,19 @@ details p{color:var(--mut);margin:10px 0 0}
       <p id="paytext"></p>
       <button class="gold" id="paybtn">Get Premium</button>
       <p class="err" id="perr"></p>
+      <a href="/" class="freelink"><button style="width:100%;margin-top:10px">✉️ Free random inbox (unlimited)</button></a>
     </div>
 
     <div class="card hide" id="step-claim">
       <div class="row" style="justify-content:space-between"><span class="ok">⭐ Premium active</span><button id="out2">Log out</button></div>
       <p class="mut" id="until"></p>
-      <p>Choose your address (choose carefully, it can't be changed later):</p>
+      <div id="mylist"></div>
+      <p id="claimlbl">Choose your address — create as many as you like:</p>
       <div class="row nowrap"><input id="cname" placeholder="sonu" maxlength="30" style="flex:1;min-width:0"><span>@</span><select id="cdom"></select></div>
       <p class="mut" id="avail"></p>
       <button class="pri" id="claimbtn">Claim this address</button>
       <p class="err" id="cerr"></p>
+      <a href="/" class="freelink"><button style="width:100%;margin-top:10px">✉️ Free random inbox (unlimited)</button></a>
     </div>
 
     <div class="card hide" id="step-done">
@@ -129,6 +133,7 @@ details p{color:var(--mut);margin:10px 0 0}
       <div class="mut">Your Premium address</div>
       <div class="addr" id="myaddr"></div>
       <button class="pri" id="openbox">Open inbox</button>
+      <a href="/" class="freelink"><button style="width:100%;margin-top:10px">✉️ Free random inbox (unlimited)</button></a>
       <p class="mut" id="renew"></p>
     </div>
   </div>
@@ -137,8 +142,8 @@ details p{color:var(--mut);margin:10px 0 0}
 <section class="faq">
   <h2>Frequently asked questions</h2>
   <details><summary>Does Premium renew automatically?</summary><p>No. Premium never renews on its own. Each purchase gives you 30 days, and you renew manually whenever you want.</p></details>
-  <details><summary>What happens to my address when Premium ends?</summary><p>The address stays reserved in your name, so nobody else can take it. Mail just won't arrive until you get Premium again.</p></details>
-  <details><summary>Can I change my address later?</summary><p>No. You get one Premium address per Google account, so pick the name carefully.</p></details>
+  <details><summary>What happens to my addresses when Premium ends?</summary><p>Your addresses stay reserved in your name, so nobody else can take it. Mail just won't arrive until you get Premium again.</p></details>
+  <details><summary>How many Premium addresses can I create?</summary><p>As many as you like while Premium is active. Each name you pick is reserved for you and can't be taken by anyone else.</p></details>
   <details><summary>Can I send email from my Premium address?</summary><p>No. TezMail only receives email, for both free and Premium addresses.</p></details>
   <details><summary>How do I pay?</summary><p>Payments are handled securely by Razorpay (cards, netbanking and more). Your card or UPI details stay with the payment provider and never reach us.</p></details>
   <details><summary>Can I get a refund?</summary><p>Yes. If the service isn't working for you within 7 days of purchase, write to us via the <a href="/contact.html">Contact</a> page for a full refund. See the <a href="/terms.html">Terms &amp; Refund Policy</a>.</p></details>
@@ -156,7 +161,9 @@ if(localStorage.light==="1")document.body.classList.add("light");
 firebase.initializeApp(window.TEZMAIL_CONFIG.firebase);
 const auth=firebase.auth();let info=null,me=null;
 const show=id=>["step-login","step-pay","step-claim","step-done"].forEach(s=>$(s).classList.toggle("hide",s!==id));
-async function call(path,opt={}){const u=auth.currentUser;const h={"content-type":"application/json"};if(u)h.authorization="Bearer "+await u.getIdToken();const r=await fetch(path,{...opt,headers:h});return r.json()}
+async function call(path,opt={},again){const u=auth.currentUser;const h={"content-type":"application/json"};if(u)h.authorization="Bearer "+await u.getIdToken(!!again);
+  try{const r=await fetch(path,{...opt,headers:h});const j=await r.json().catch(()=>({error:"server"}));if(j.error==="login_required"&&u&&!again)return call(path,opt,true);return j}catch(e){return {error:"network"}}}
+const ERR={taken:"This name is already taken. Try another.",bad_name:"Use 3–30 characters: letters, numbers, . _ - only (start with a letter or number).",login_required:"Please sign in again.",too_many:"Too many new addresses today. Try again tomorrow.",not_premium:"Premium isn't active on this account.",network:"No internet connection. Please try again.",server:"Something went wrong. Please try again."};
 const fmtDate=t=>new Date(t*1000).toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
 const priceText=p=>p.currency==="INR"?`₹${p.amount}`:`$${p.amount}`;
 
@@ -176,10 +183,12 @@ async function refresh(){
     $("paybtn").disabled=!ok;$("perr").textContent=ok?"":"Payments are coming soon.";
     show("step-pay");return;
   }
-  if(!me.address){$("until").textContent=untilTxt;show("step-claim");return}
-  $("until2").textContent=untilTxt;$("myaddr").textContent=me.address;
-  $("renew").textContent=me.lifetime?"":"Renew Premium before it expires to keep your address active.";
-  show("step-done");
+  $("until").textContent=untilTxt+(me.lifetime?"":" · renew before it ends to keep your addresses active");
+  const L=me.addresses||[];
+  $("mylist").innerHTML=L.length?`<div class="mut">Your Premium addresses (${L.length})</div>`+L.map(a=>`<div class="row nowrap" style="justify-content:space-between;margin:6px 0"><span class="addr" style="font-size:15px;overflow-wrap:anywhere">${a}</span><button data-open="${a}">Open</button></div>`).join(""):"";
+  $("mylist").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openBox(b.dataset.open));
+  $("claimlbl").textContent=L.length?"Add another address:":"Choose your address — create as many as you like:";
+  show("step-claim");
 }
 $("gbtn").onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){$("lerr").textContent=e.message}};
 ["out1","out2","out3"].forEach(i=>$(i).onclick=()=>auth.signOut());
@@ -200,12 +209,15 @@ $("paybtn").onclick=async()=>{
   }
 };
 let chk;$("cname").oninput=()=>{clearTimeout(chk);const n=$("cname").value.trim().toLowerCase();$("avail").textContent="";if(n.length<3)return;
-  chk=setTimeout(async()=>{const r=await call("/api/p/check?name="+encodeURIComponent(n));$("avail").innerHTML=r.free?`<span class="ok">✓ ${r.address} is available</span>`:`<span class="err">✗ ${r.address} is already taken</span>`},400)};
+  chk=setTimeout(async()=>{const r=await call("/api/p/check?name="+encodeURIComponent(n)+"&domain="+encodeURIComponent($("cdom").value));if($("cname").value.trim().toLowerCase()!==n)return;
+  $("avail").innerHTML=r.error==="bad_name"?`<span class="err">✗ ${ERR.bad_name}</span>`:!r.address?`<span class="err">${ERR[r.error]||ERR.server}</span>`:r.free?`<span class="ok">✓ ${r.address} is available</span>`:`<span class="err">✗ ${r.address} is already taken</span>`},400)};
+$("cdom").onchange=()=>$("cname").oninput();
 $("claimbtn").onclick=async()=>{const n=$("cname").value.trim().toLowerCase();if(!n)return;
-  if(!confirm(`Claim ${n}@${$("cdom").value}? This can't be changed later.`))return;
+  if(!confirm(`Create ${n}@${$("cdom").value}?`))return;
   const r=await call("/api/p/claim",{method:"POST",body:JSON.stringify({name:n,domain:$("cdom").value})});
-  if(r.error){$("cerr").textContent=r.error==="taken"?"This name is already taken.":r.error==="bad_name"?"Use 3–30 characters: letters, numbers, . _ - only.":r.error;return}refresh()};
-$("openbox").onclick=()=>{localStorage.tz_paddr=me.address;localStorage.tz_ptoken=me.token;localStorage.tz_cur=me.address;location.href="/"};
+  $("cerr").textContent="";if(r.error){if(r.error==="already_have")return refresh();$("cerr").textContent=ERR[r.error]||ERR.server;return}$("cname").value="";$("avail").textContent="";await refresh();openBox(r.address)};
+function openBox(a){const L=(me.addresses||[]).slice();if(a&&!L.includes(a))L.push(a);localStorage.tz_paddrs=L.join(",");localStorage.tz_paddr=L[0]||"";localStorage.tz_ptoken=me.token;localStorage.tz_cur=a||L[0];location.href="/"}
+$("openbox").onclick=()=>openBox(me.address);
 if(new URLSearchParams(location.search).get("paid"))setTimeout(()=>auth.currentUser&&refresh(),4000);
 </script>
 <script>

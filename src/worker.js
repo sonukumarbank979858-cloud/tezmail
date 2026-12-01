@@ -145,6 +145,15 @@ async function premiumApi(req, env, url) {
       providers: { razorpay: !!(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET), lemonsqueezy: !!(env.LEMON_API_KEY && env.LEMON_STORE_ID && env.LEMON_VARIANT_ID) },
       domains: domains(env) });
   }
+  if (p === "/api/p/check") {   // is a name free? (public, no sign-in needed)
+    const doms = domains(env); const dq = String(url.searchParams.get("domain") || "").toLowerCase();
+    const dom = doms.includes(dq) ? dq : doms[0];
+    const local = String(url.searchParams.get("name") || "").toLowerCase().trim();
+    const a = `${local}@${dom}`;
+    if (!NAME_RE.test(local)) return json({ address: a, free: false, error: "bad_name" });
+    const t = await env.DB.prepare("SELECT 1 FROM addresses WHERE address=?").bind(a).first();
+    return json({ address: a, free: !t });
+  }
   const who = await verifyIdToken(env, (req.headers.get("authorization") || "").replace(/^Bearer /, "")).catch(() => null);
   if (!who) return json({ error: "login_required" }, 401);
   const email = String(who.email).toLowerCase();
@@ -152,31 +161,27 @@ async function premiumApi(req, env, url) {
   const active = (u.premium_until || 0) > now();
 
   if (p === "/api/p/me") {
+    const { results } = await env.DB.prepare("SELECT address FROM addresses WHERE owner=? AND premium=1 AND deleted=0 ORDER BY created_at").bind(email).all();
+    const list = (results || []).map(r => r.address);
     return json({ email, active, premium_until: u.premium_until || 0, lifetime: (u.premium_until || 0) >= LIFETIME,
-      address: u.address || null, token: active ? (u.token || null) : null });
+      address: list[0] || u.address || null, addresses: list, token: active ? (u.token || null) : null });
   }
   if (p === "/api/p/claim" && req.method === "POST") {
     if (!active) return json({ error: "not_premium" }, 403);
-    if (u.address) return json({ error: "already_have", address: u.address }, 400);
+    if (await limited(env, "claim:" + email, 50, 86400)) return json({ error: "too_many" }, 429);
     const b = await req.json().catch(() => ({}));
     const local = String(b.name || "").toLowerCase().trim();
     const doms = domains(env); const dom = doms.includes(String(b.domain || "").toLowerCase()) ? String(b.domain).toLowerCase() : doms[0];
     if (!NAME_RE.test(local)) return json({ error: "bad_name" }, 400);
     const address = `${local}@${dom}`;
     if (await env.DB.prepare("SELECT 1 FROM addresses WHERE address=?").bind(address).first()) return json({ error: "taken" }, 400);
-    const tok = rand(40);
+    const tok = u.token || rand(40);   // one inbox token for all of a user's Premium addresses
     await env.DB.batch([
       env.DB.prepare("INSERT INTO addresses(address,token,created_at,owner,premium) VALUES(?,?,?,?,1)").bind(address, tok, now(), email),
-      env.DB.prepare("UPDATE users SET address=?, token=? WHERE email=?").bind(address, tok, email),
+      env.DB.prepare("UPDATE users SET address=IFNULL(address,?), token=? WHERE email=?").bind(address, tok, email),
     ]);
     return json({ address, token: tok });
   }
-  if (p === "/api/p/check" ) {   // is a name free?
-    const a = `${String(url.searchParams.get("name") || "").toLowerCase()}@${domains(env)[0]}`;
-    const t = await env.DB.prepare("SELECT 1 FROM addresses WHERE address=?").bind(a).first();
-    return json({ address: a, free: !t });
-  }
-  // --- Razorpay (India: UPI, cards, netbanking) ---
   if (p === "/api/p/rzp/order" && req.method === "POST") {
     if (!env.RAZORPAY_KEY_ID) return json({ error: "payments_off" }, 503);
     const pr = priceFor(env, country);
@@ -186,7 +191,7 @@ async function premiumApi(req, env, url) {
       headers: { "content-type": "application/json", authorization: "Basic " + btoa(env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET) },
       body: JSON.stringify({ amount: amt, currency: cur, receipt: "tz" + rand(10), notes: { email } }) });
     const o = await r.json();
-    if (!o.id) return json({ error: "gateway" }, 502);
+    if (!o.id) { console.log("rzp order fail", JSON.stringify(o)); return json({ error: "gateway", detail: (o.error && o.error.description) || "" }, 502); }
     await env.DB.prepare("INSERT INTO payments(ref,email,provider,amount,currency,status,days,created_at) VALUES(?,?,'razorpay',?,?,'created',?,?)").bind(o.id, email, amt, cur, days(env), now()).run();
     return json({ order_id: o.id, amount: amt, currency: cur, key: env.RAZORPAY_KEY_ID, email });
   }
@@ -235,7 +240,7 @@ async function verifyIdToken(env, idToken, allowPassword) {
   if (!sig) return null;
   const header = JSON.parse(new TextDecoder().decode(b64u(h)));
   const payload = JSON.parse(new TextDecoder().decode(b64u(p)));
-  if (Date.now() - JWKS_AT > 3600e3 || !JWKS) {
+  if (Date.now() - JWKS_AT > 3600e3 || !JWKS || (!JWKS.find(k => k.kid === header.kid) && Date.now() - JWKS_AT > 60e3)) {
     JWKS = (await (await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")).json()).keys;
     JWKS_AT = Date.now();
   }
@@ -251,7 +256,7 @@ async function verifyIdToken(env, idToken, allowPassword) {
   return payload;
 }
 async function verifyFirebase(env, idToken) {
-  const u = await verifyIdToken(env, idToken, true).catch(() => null);
+  const u = await verifyIdToken(env, idToken, false).catch(() => null);   // admin must have a verified email
   if (!u || String(u.email).toLowerCase() !== env.ADMIN_EMAIL.toLowerCase()) return null;
   return u;
 }
@@ -262,37 +267,133 @@ function cors(env, res) {
   h.set("access-control-allow-methods", "GET, POST, OPTIONS");
   return new Response(res.body, { status: res.status, headers: h });
 }
+
+// --- Which website sent a mail (from the sender's domain) ---
+const MULTI_TLD = new Set(["co.in","co.uk","com.au","co.jp","com.br","org.in","net.in","gov.in","ac.in","co.za","com.sg","com.mx"]);
+function siteOf(sender) {
+  let d = ((String(sender || "").match(/@([^>\s]+)/) || [])[1] || "").toLowerCase().replace(/[^a-z0-9.-]/g, "");
+  if (!d) return "unknown";
+  const parts = d.split(".");
+  const last2 = parts.slice(-2).join(".");
+  return (MULTI_TLD.has(last2) ? parts.slice(-3) : parts.slice(-2)).join(".");
+}
+async function noteSignup(env, address, sender, at) {
+  await env.DB.prepare("INSERT INTO signups(address,site,first_at,last_at,count) VALUES(?,?,?,?,1) ON CONFLICT(address,site) DO UPDATE SET last_at=MAX(last_at,excluded.last_at), first_at=MIN(first_at,excluded.first_at), count=count+1")
+    .bind(address, siteOf(sender), at, at).run();
+}
+async function kvGet(env, k) { const r = await env.DB.prepare("SELECT v, at FROM kv WHERE k=?").bind(k).first(); return r || null; }
+async function kvSet(env, k, v) { await env.DB.prepare("INSERT INTO kv(k,v,at) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at").bind(k, v, now()).run(); }
+
+// --- Google Search Console (service account) ---
+const gB64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const gB64s = s => gB64(new TextEncoder().encode(s));
+async function gscToken(env) {
+  const c = await kvGet(env, "gsc_token");
+  if (c && c.at > now() - 3000) return c.v;
+  const kr = await kvGet(env, "gsc_key");
+  if (!kr) return null;
+  const key = JSON.parse(kr.v);
+  const pem = key.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(pem), ch => ch.charCodeAt(0));
+  const ck = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const t = now();
+  const unsigned = gB64s(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + gB64s(JSON.stringify({
+    iss: key.client_email, scope: "https://www.googleapis.com/auth/webmasters.readonly",
+    aud: "https://oauth2.googleapis.com/token", iat: t, exp: t + 3600 }));
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", ck, new TextEncoder().encode(unsigned));
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=" + unsigned + "." + gB64(sig) }).then(x => x.json());
+  if (!r.access_token) throw new Error("gsc_auth: " + (r.error_description || r.error || "failed"));
+  await kvSet(env, "gsc_token", r.access_token);
+  return r.access_token;
+}
+async function gscReport(env, days, force) {
+  const ck = "gsc_report_" + days;
+  const c = await kvGet(env, ck);
+  if (c && !force && c.at > now() - 6 * 3600) return JSON.parse(c.v);
+  const kr = await kvGet(env, "gsc_key");
+  if (!kr) return { setup: false, email: null };
+  const tok = await gscToken(env);
+  const H = { authorization: "Bearer " + tok, "content-type": "application/json" };
+  const sites = await fetch("https://www.googleapis.com/webmasters/v3/sites", { headers: H }).then(x => x.json());
+  const list = (sites.siteEntry || []).map(x => x.siteUrl);
+  const prop = list.find(u => u === "sc-domain:tezmail.xyz") || list.find(u => u.includes("tezmail.xyz"));
+  if (!prop) return { setup: true, no_access: true, email: JSON.parse(kr.v).client_email };
+  const end = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const start = new Date(Date.now() - (days + 1) * 86400000).toISOString().slice(0, 10);
+  const q = (body) => fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(prop)}/searchAnalytics/query`,
+    { method: "POST", headers: H, body: JSON.stringify({ startDate: start, endDate: end, dataState: "all", ...body }) }).then(x => x.json()).then(x => x.rows || []);
+  const [tot, byDate, queries, pages, countries, devices] = await Promise.all([
+    q({}), q({ dimensions: ["date"] }), q({ dimensions: ["query"], rowLimit: 50 }), q({ dimensions: ["page"], rowLimit: 25 }),
+    q({ dimensions: ["country"], rowLimit: 10 }), q({ dimensions: ["device"] }),
+  ]);
+  const out = { setup: true, property: prop, start, end, totals: tot[0] || { clicks: 0, impressions: 0, ctr: 0, position: 0 },
+    byDate, queries, pages, countries, devices, fetched_at: now() };
+  await kvSet(env, ck, JSON.stringify(out));
+  return out;
+}
+
 async function adminApi(req, env, url) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204 });
   const tok = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
   const user = await verifyFirebase(env, tok);
   if (!user) return json({ error: "forbidden" }, 403);
   const p = url.pathname, DB = env.DB, day = now() - 86400;
+  const PG = 50, page = Math.max(0, parseInt(url.searchParams.get("page") || "0", 10) || 0), off = page * PG;
+  const q = (url.searchParams.get("q") || "").toLowerCase().trim(), like = "%" + q + "%";
+  const pageOut = (rows) => ({ rows: rows.slice(0, PG), more: rows.length > PG, page });
   if (p === "/admin/stats") {
-    const q = (s, ...b) => DB.prepare(s).bind(...b).first();
-    return json({
-      addresses: (await q("SELECT COUNT(*) c FROM addresses WHERE deleted=0")).c,
-      addresses_24h: (await q("SELECT COUNT(*) c FROM addresses WHERE created_at>?", day)).c,
-      deleted: (await q("SELECT COUNT(*) c FROM addresses WHERE deleted=1")).c,
-      messages: (await q("SELECT COUNT(*) c FROM messages")).c,
-      messages_24h: (await q("SELECT COUNT(*) c FROM messages WHERE received_at>?", day)).c,
-      reports: (await q("SELECT COUNT(*) c FROM reports")).c,
-      premium: (await q("SELECT COUNT(*) c FROM users WHERE premium_until>?", now())).c,
-      domains: domains(env),
-    });
+    const one = (sql, ...b) => DB.prepare(sql).bind(...b).first().then(r => r ? r.c : 0);
+    const [addresses, addresses_24h, deleted, messages, messages_24h, reports, premium, signups, signups_24h, sites] = await Promise.all([
+      one("SELECT COUNT(*) c FROM addresses WHERE deleted=0"), one("SELECT COUNT(*) c FROM addresses WHERE created_at>?", day),
+      one("SELECT COUNT(*) c FROM addresses WHERE deleted=1"), one("SELECT COUNT(*) c FROM messages"),
+      one("SELECT COUNT(*) c FROM messages WHERE received_at>?", day), one("SELECT COUNT(*) c FROM reports"),
+      one("SELECT COUNT(*) c FROM users WHERE premium_until>?", now()), one("SELECT COUNT(*) c FROM signups"),
+      one("SELECT COUNT(*) c FROM signups WHERE first_at>?", day), one("SELECT COUNT(DISTINCT site) c FROM signups"),
+    ]);
+    return json({ addresses, addresses_24h, deleted, messages, messages_24h, reports, premium, signups, signups_24h, sites, domains: domains(env) });
+  }
+  if (p === "/admin/home") {
+    const [recent, top, latest] = await Promise.all([
+      DB.prepare("SELECT id,address,sender,subject,received_at FROM messages ORDER BY received_at DESC LIMIT 8").all(),
+      DB.prepare("SELECT site, COUNT(*) addrs FROM signups WHERE last_at>? GROUP BY site ORDER BY addrs DESC LIMIT 8").bind(now() - 30 * 86400).all(),
+      DB.prepare("SELECT address, site, first_at FROM signups ORDER BY first_at DESC LIMIT 6").all(),
+    ]);
+    return json({ recent: recent.results, top: top.results, latest: latest.results });
+  }
+  if (p === "/admin/sites") {
+    const { results } = await DB.prepare("SELECT site, COUNT(*) addrs, SUM(count) mails, MAX(last_at) last FROM signups WHERE site LIKE ? GROUP BY site ORDER BY addrs DESC, last DESC LIMIT ? OFFSET ?").bind(like, PG + 1, off).all();
+    return json(pageOut(results));
+  }
+  if (p === "/admin/signups") {
+    const site = (url.searchParams.get("site") || "").toLowerCase();
+    const st = site
+      ? DB.prepare("SELECT * FROM signups WHERE site=? AND address LIKE ? ORDER BY last_at DESC LIMIT ? OFFSET ?").bind(site, like, PG + 1, off)
+      : DB.prepare("SELECT * FROM signups WHERE address LIKE ? OR site LIKE ? ORDER BY last_at DESC LIMIT ? OFFSET ?").bind(like, like, PG + 1, off);
+    return json(pageOut((await st.all()).results));
+  }
+  if (p === "/admin/backfill" && req.method === "POST") {
+    const { results } = await DB.prepare("SELECT address, sender, received_at FROM messages").all();
+    for (let i = 0; i < results.length; i += 50)
+      await DB.batch(results.slice(i, i + 50).map(m => DB.prepare("INSERT INTO signups(address,site,first_at,last_at,count) VALUES(?,?,?,?,1) ON CONFLICT(address,site) DO UPDATE SET last_at=MAX(last_at,excluded.last_at), first_at=MIN(first_at,excluded.first_at), count=count+1").bind(m.address, siteOf(m.sender), m.received_at, m.received_at)));
+    return json({ ok: true, n: results.length });
   }
   if (p === "/admin/addresses") {
-    const s = "%" + (url.searchParams.get("q") || "").toLowerCase() + "%";
-    const { results } = await DB.prepare("SELECT a.address, a.created_at, a.deleted, (SELECT COUNT(*) FROM messages m WHERE m.address=a.address) msgs FROM addresses a WHERE a.address LIKE ? ORDER BY a.created_at DESC LIMIT 200").bind(s).all();
-    return json({ addresses: results });
+    const { results } = await DB.prepare("SELECT a.address, a.created_at, a.deleted, a.premium, (SELECT COUNT(*) FROM messages m WHERE m.address=a.address) msgs, (SELECT COUNT(*) FROM signups s WHERE s.address=a.address) sites FROM addresses a WHERE a.address LIKE ? ORDER BY a.created_at DESC LIMIT ? OFFSET ?").bind(like, PG + 1, off).all();
+    return json(pageOut(results));
   }
-
   if (p === "/admin/messages") {
     const addr = (url.searchParams.get("address") || "").toLowerCase();
-    const where = addr ? "WHERE address=?" : "";
-    const stmt = DB.prepare("SELECT id,address,sender,subject,received_at,size,seen FROM messages " + where + " ORDER BY received_at DESC LIMIT 300");
-    const { results } = await (addr ? stmt.bind(addr) : stmt).all();
-    return json({ messages: results });
+    const st = addr
+      ? DB.prepare("SELECT id,address,sender,subject,received_at,size,seen FROM messages WHERE address=? ORDER BY received_at DESC LIMIT ? OFFSET ?").bind(addr, PG + 1, off)
+      : q ? DB.prepare("SELECT id,address,sender,subject,received_at,size,seen FROM messages WHERE address LIKE ? OR LOWER(sender) LIKE ? OR LOWER(subject) LIKE ? ORDER BY received_at DESC LIMIT ? OFFSET ?").bind(like, like, like, PG + 1, off)
+      : DB.prepare("SELECT id,address,sender,subject,received_at,size,seen FROM messages ORDER BY received_at DESC LIMIT ? OFFSET ?").bind(PG + 1, off);
+    return json(pageOut((await st.all()).results));
+  }
+  if (p === "/admin/gsc") {
+    const days = [7, 28, 90].includes(+url.searchParams.get("days")) ? +url.searchParams.get("days") : 28;
+    try { return json(await gscReport(env, days, url.searchParams.get("force") === "1")); }
+    catch (e) { return json({ setup: true, error: String(e.message || e) }); }
   }
   if (p === "/admin/message") {
     const m = await DB.prepare("SELECT id,address,sender,subject,received_at,raw FROM messages WHERE id=?").bind(url.searchParams.get("id")).first();
@@ -314,13 +415,12 @@ async function adminApi(req, env, url) {
     return json({ ok: true });
   }
   if (p === "/admin/users") {
-    const s = "%" + (url.searchParams.get("q") || "").toLowerCase() + "%";
-    const { results } = await DB.prepare("SELECT email, premium_until, address, granted_by, created_at FROM users WHERE email LIKE ? OR IFNULL(address,'') LIKE ? ORDER BY premium_until DESC, created_at DESC LIMIT 300").bind(s, s).all();
-    return json({ users: results, now: now() });
+    const { results } = await DB.prepare("SELECT u.email, u.premium_until, u.granted_by, u.created_at, (SELECT COUNT(*) FROM addresses a WHERE a.owner=u.email AND a.premium=1 AND a.deleted=0) n, (SELECT GROUP_CONCAT(address, ', ') FROM (SELECT address FROM addresses a WHERE a.owner=u.email AND a.premium=1 AND a.deleted=0 LIMIT 3)) addrs FROM users u WHERE u.email LIKE ? OR EXISTS(SELECT 1 FROM addresses a WHERE a.owner=u.email AND a.address LIKE ?) ORDER BY u.premium_until DESC, u.created_at DESC LIMIT ? OFFSET ?").bind(like, like, PG + 1, off).all();
+    return json({ ...pageOut(results), now: now() });
   }
   if (p === "/admin/payments") {
-    const { results } = await DB.prepare("SELECT * FROM payments ORDER BY created_at DESC LIMIT 300").all();
-    return json({ payments: results });
+    const { results } = await DB.prepare("SELECT * FROM payments WHERE email LIKE ? OR ref LIKE ? ORDER BY created_at DESC LIMIT ? OFFSET ?").bind(like, like, PG + 1, off).all();
+    return json(pageOut(results));
   }
   if (p === "/admin/premium/grant" && req.method === "POST") {
     // Give Premium free. days=0 means lifetime. Works before the user has ever signed in.
@@ -342,8 +442,8 @@ async function adminApi(req, env, url) {
     return json({ ok: true });
   }
   if (p === "/admin/reports") {
-    const { results } = await DB.prepare("SELECT r.*, m.sender, m.subject FROM reports r LEFT JOIN messages m ON m.id=r.message_id ORDER BY r.created_at DESC LIMIT 200").all();
-    return json({ reports: results });
+    const { results } = await DB.prepare("SELECT r.*, m.sender, m.subject FROM reports r LEFT JOIN messages m ON m.id=r.message_id ORDER BY r.created_at DESC LIMIT ? OFFSET ?").bind(PG + 1, off).all();
+    return json(pageOut(results));
   }
   if (p === "/admin/report/dismiss" && req.method === "POST") {
     await DB.prepare("DELETE FROM reports WHERE id=?").bind(url.searchParams.get("id")).run();
@@ -365,6 +465,14 @@ export default {
     const url = new URL(req.url);
     if (url.pathname.startsWith("/admin/")) {
       try { return cors(env, await adminApi(req, env, url)); } catch (e) { return cors(env, json({ error: "server" }, 500)); }
+    }
+    if (url.pathname === "/setup/gsc-key" && req.method === "POST") {
+      if (!env.GSC_SETUP_CODE || url.searchParams.get("code") !== env.GSC_SETUP_CODE) return json({ error: "forbidden" }, 403);
+      if (await kvGet(env, "gsc_key")) return json({ error: "already_set" }, 409);
+      const k = await req.json().catch(() => null);
+      if (!k || !k.private_key || !k.client_email) return json({ error: "bad_key" }, 400);
+      await kvSet(env, "gsc_key", JSON.stringify({ client_email: k.client_email, private_key: k.private_key }));
+      return json({ ok: true, client_email: k.client_email });
     }
     if (url.pathname === "/api/lemon/webhook" && req.method === "POST") {
       try { return await lemonWebhook(req, env); } catch (e) { return json({ error: "server" }, 500); }
@@ -393,6 +501,7 @@ export default {
     const subject = message.headers.get("subject") || "";
     await env.DB.prepare("INSERT INTO messages(id,address,sender,subject,received_at,size,raw) VALUES(?,?,?,?,?,?,?)")
       .bind(crypto.randomUUID(), to, String(message.from), subject.slice(0, 300), now(), message.rawSize, raw).run();
+    try { await noteSignup(env, to, String(message.from), now()); } catch (e) {}
   },
 
   // Daily cleanup: free mails older than 7 days, Premium mails older than 30 days, old rate-limit rows.

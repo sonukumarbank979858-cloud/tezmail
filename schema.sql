@@ -46,3 +46,17 @@ CREATE TABLE IF NOT EXISTS payments (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_pay_email ON payments(email);
+-- Which address received mail from which website (kept after mails are cleaned up)
+CREATE TABLE IF NOT EXISTS signups (
+  address TEXT NOT NULL,
+  site TEXT NOT NULL,
+  first_at INTEGER NOT NULL,
+  last_at INTEGER NOT NULL,
+  count INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (address, site)
+);
+CREATE INDEX IF NOT EXISTS idx_su_site ON signups(site, last_at);
+CREATE INDEX IF NOT EXISTS idx_su_last ON signups(last_at);
+CREATE INDEX IF NOT EXISTS idx_msg_time ON messages(received_at);
+CREATE INDEX IF NOT EXISTS idx_addr_created ON addresses(created_at);
+CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT, at INTEGER);

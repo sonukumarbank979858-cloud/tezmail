@@ -30,6 +30,11 @@ td{word-break:break-word}
 header{flex-wrap:wrap;gap:8px}#who{word-break:break-all}
 @media(max-width:600px){main{padding:10px}.cards{grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:10px}.stat b{font-size:20px}.stat span{font-size:12px}
  header{padding:10px}header .mut{font-size:12px}#refresh{margin-left:0!important}th,td{font-size:13px;padding:8px}}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0}
+.sec{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}.sec h3{margin:0 0 8px;font-size:16px}
+.lnk{color:var(--ac);cursor:pointer;text-decoration:underline}.chip{display:inline-block;background:#242a3b;border-radius:999px;padding:4px 10px;margin:3px;font-size:13px;cursor:pointer}
+.sbar{display:flex;gap:8px;margin-bottom:10px}.sbar input{flex:1}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.seg button.on{background:var(--ac);color:#fff;border:0}
 </style>
 </head><body>
 <div id="login">
@@ -50,13 +55,16 @@ header{flex-wrap:wrap;gap:8px}#who{word-break:break-all}
 <main>
   <div class="cards" id="stats"></div>
   <div class="tabs">
-    <button data-tab="messages" class="on">सभी मेल</button>
-    <button data-tab="addresses">पते</button>
-    <button data-tab="reports">रिपोर्ट</button>
+    <button data-tab="home" class="on">🏠 होम</button>
+    <button data-tab="sites">🌐 वेबसाइट लॉगिन</button>
+    <button data-tab="messages">📨 सभी मेल</button>
+    <button data-tab="addresses">📮 पते</button>
     <button data-tab="premium">⭐ Premium</button>
-    <button id="refresh" style="margin-left:auto">⟳ रिफ्रेश</button>
+    <button data-tab="reports">🚩 रिपोर्ट</button>
+    <button data-tab="gsc">🔍 Google सर्च</button>
+    <button id="refresh" style="margin-left:auto">⟳</button>
   </div>
-  <input class="input" id="search" placeholder="खोजें (पता / वेबसाइट)…" style="width:100%;margin-bottom:10px">
+  <div class="sbar" id="sbar"><input class="input" id="search" placeholder="खोजें…"><button id="sgo">🔍</button></div>
   <div id="panel"></div>
 </main>
 </div>
@@ -78,7 +86,7 @@ header{flex-wrap:wrap;gap:8px}#who{word-break:break-all}
 import PostalMime from "/postal-mime.js";
 const C=window.TEZMAIL_CONFIG; firebase.initializeApp(C.firebase);
 const auth=firebase.auth(); const $=id=>document.getElementById(id);
-const API=C.WORKER_API.replace(/\/$/,""); let idToken="",tab="messages",allAddr=[];
+const API=C.WORKER_API.replace(/\/$/,""); let idToken="";
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=t=>new Date(t*1000).toLocaleString();
 // Guess which website a mail is for, from the sender domain / subject.
@@ -101,52 +109,108 @@ $("out").onclick=()=>auth.signOut();
 auth.onAuthStateChanged(async u=>{
   if(!u){$("login").classList.remove("hide");$("app").classList.add("hide");return}
   if(String(u.email).toLowerCase()!==C.ADMIN_EMAIL.toLowerCase()){$("lerr").textContent="यह ईमेल अधिकृत नहीं है।";await auth.signOut();return}
-  idToken=await u.getIdToken();$("who").textContent=u.email;$("login").classList.add("hide");$("app").classList.remove("hide");load()
+  await u.reload();
+  if(!auth.currentUser.emailVerified){try{await auth.currentUser.sendEmailVerification()}catch(e){}
+    $("lerr").textContent="सुरक्षा के लिए "+u.email+" पर पुष्टि लिंक भेजा है। लिंक खोलकर फिर से लॉगिन करें।";await auth.signOut();return}
+  idToken=await u.getIdToken(true);$("who").textContent=u.email;$("login").classList.add("hide");$("app").classList.remove("hide");load()
 });
 setInterval(async()=>{const u=auth.currentUser;if(u)idToken=await u.getIdToken()},50*60*1000);
 
-document.querySelectorAll(".tabs button[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll(".tabs button[data-tab]").forEach(x=>x.classList.toggle("on",x===b));render()});
-$("refresh").onclick=load; $("search").oninput=render;
-
-let data={messages:[],addresses:[],reports:[],users:[],payments:[],now:0};
+let tab="home",page=0,site="",addrFilter="",siteMode="sites",gdays=28;
+const PH={sites:"वेबसाइट या पता खोजें (जैसे instagram, rahul@…)",messages:"पता / भेजने वाला / विषय खोजें",addresses:"पता खोजें",premium:"Google ईमेल या पता खोजें",reports:"",home:"",gsc:""};
+function setTab(t){tab=t;page=0;site="";addrFilter="";$("search").value="";document.querySelectorAll(".tabs button[data-tab]").forEach(x=>x.classList.toggle("on",x.dataset.tab===t));$("sbar").classList.toggle("hide",!PH[t]);$("search").placeholder=PH[t]||"";render()}
+document.querySelectorAll(".tabs button[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+let st;$("search").oninput=()=>{clearTimeout(st);st=setTimeout(()=>{page=0;render()},400)};$("sgo").onclick=()=>{page=0;render()};
+$("refresh").onclick=load;
+const enc=encodeURIComponent,n=x=>Number(x||0).toLocaleString("en-IN");
+function pager(r){return (r.page>0||r.more)?`<div class="pager"><button ${r.page>0?"":"disabled"} id="pprev">← पिछला</button><span class="mut">पेज ${r.page+1}</span><button ${r.more?"":"disabled"} id="pnext">अगला →</button></div>`:""}
+function bindPager(){const a=$("pprev"),b=$("pnext");if(a)a.onclick=()=>{page--;render()};if(b)b.onclick=()=>{page++;render()}}
+function mailRows(rows){return `<table><tr><th>वेबसाइट</th><th>पता</th><th>विषय</th><th>समय</th><th></th></tr>${rows.map(m=>`<tr><td><span class="site">${esc(siteOf(m.sender,m.subject))}</span></td><td><span class="lnk" data-addr="${esc(m.address)}">${esc(m.address)}</span></td><td>${esc(m.subject)||"—"}<div class="mut">${esc(m.sender)}</div></td><td class="mut">${fmt(m.received_at)}</td><td><button data-open="${m.id}">खोलें</button></td></tr>`).join("")}</table>`}
+function bindCommon(P){P.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openMail(b.dataset.open));
+  P.querySelectorAll("[data-addr]").forEach(b=>b.onclick=()=>{setTab("messages");addrFilter=b.dataset.addr;render()});
+  P.querySelectorAll("[data-site]").forEach(b=>b.onclick=()=>{setTab("sites");site=b.dataset.site;render()})}
 async function load(){
   const s=await call("/admin/stats");
-  $("stats").innerHTML=[["addresses","कुल पते"],["addresses_24h","24घं नए"],["messages","कुल मेल"],["messages_24h","24घं मेल"],["deleted","हटाए पते"],["reports","रिपोर्ट"],["premium","⭐ Premium यूज़र"]].map(([k,l])=>`<div class="stat"><b>${s[k]??0}</b><span>${l}</span></div>`).join("");
-  data.messages=(await call("/admin/messages")).messages||[];
-  data.addresses=(await call("/admin/addresses")).addresses||[];
-  data.reports=(await call("/admin/reports")).reports||[];
-  const us=await call("/admin/users");data.users=us.users||[];data.now=us.now||Math.floor(Date.now()/1000);
-  data.payments=(await call("/admin/payments")).payments||[];
+  $("stats").innerHTML=[["addresses","कुल पते"],["addresses_24h","24घं नए पते"],["signups","वेबसाइट लॉगिन"],["signups_24h","24घं नए लॉगिन"],["sites","वेबसाइटें"],["messages","कुल मेल"],["messages_24h","24घं मेल"],["premium","⭐ Premium"],["reports","रिपोर्ट"]].map(([k,l])=>`<div class="stat"><b>${n(s[k])}</b><span>${l}</span></div>`).join("");
   render();
 }
-function render(){
-  const q=$("search").value.toLowerCase();
-  const P=$("panel");
+async function render(){
+  const P=$("panel"),q=enc($("search").value.trim());P.innerHTML='<p class="mut">लोड हो रहा है…</p>';
+  if(tab==="home"){
+    const r=await call("/admin/home");
+    P.innerHTML=`<div class="grid2"><div class="sec"><h3>🌐 टॉप वेबसाइटें (30 दिन)</h3>${(r.top||[]).map(x=>`<span class="chip" data-site="${esc(x.site)}">${esc(x.site)} · ${n(x.addrs)}</span>`).join("")||'<p class="mut">अभी कुछ नहीं</p>'}<p><span class="lnk" id="allsites">सभी वेबसाइटें देखें →</span></p></div>
+      <div class="sec"><h3>🆕 नए वेबसाइट लॉगिन</h3>${(r.latest||[]).map(x=>`<div style="margin:4px 0"><span class="site">${esc(x.site)}</span> <span class="lnk" data-addr="${esc(x.address)}">${esc(x.address)}</span> <span class="mut">${fmt(x.first_at)}</span></div>`).join("")||'<p class="mut">अभी कुछ नहीं</p>'}</div></div>
+      <div class="sec"><h3>📨 ताज़ा मेल</h3>${mailRows(r.recent||[])}<p><span class="lnk" id="allmail">सभी मेल देखें →</span></p></div>`;
+    $("allsites").onclick=()=>setTab("sites");$("allmail").onclick=()=>setTab("messages");bindCommon(P);return;
+  }
+  if(tab==="sites"){
+    if(site){
+      const r=await call(`/admin/signups?site=${enc(site)}&q=${q}&page=${page}`);
+      P.innerHTML=`<p><button id="back">← सभी वेबसाइटें</button> <b>${esc(site)}</b> पर लॉगिन हुए पते</p><table><tr><th>पता</th><th>मेल</th><th>पहली बार</th><th>आख़िरी</th></tr>${r.rows.map(x=>`<tr><td><span class="lnk" data-addr="${esc(x.address)}">${esc(x.address)}</span></td><td>${n(x.count)}</td><td class="mut">${fmt(x.first_at)}</td><td class="mut">${fmt(x.last_at)}</td></tr>`).join("")}</table>${r.rows.length?"":'<p class="mut">कुछ नहीं मिला</p>'}${pager(r)}`;
+      $("back").onclick=()=>{site="";page=0;render()};bindCommon(P);bindPager();return;
+    }
+    const seg=`<div class="seg" style="margin-bottom:10px"><button data-m="sites" class="${siteMode==="sites"?"on":""}">वेबसाइट के हिसाब से</button> <button data-m="list" class="${siteMode==="list"?"on":""}">हर पता-वेबसाइट</button></div>`;
+    if(siteMode==="sites"){
+      const r=await call(`/admin/sites?q=${q}&page=${page}`);
+      P.innerHTML=seg+`<table><tr><th>वेबसाइट</th><th>पते</th><th>मेल</th><th>आख़िरी</th></tr>${r.rows.map(x=>`<tr><td><span class="lnk" data-site="${esc(x.site)}">${esc(x.site)}</span></td><td>${n(x.addrs)}</td><td>${n(x.mails)}</td><td class="mut">${fmt(x.last)}</td></tr>`).join("")}</table>${r.rows.length?"":'<p class="mut">कुछ नहीं मिला</p>'}${pager(r)}`;
+    }else{
+      const r=await call(`/admin/signups?q=${q}&page=${page}`);
+      P.innerHTML=seg+`<table><tr><th>पता</th><th>वेबसाइट</th><th>मेल</th><th>पहली बार</th><th>आख़िरी</th></tr>${r.rows.map(x=>`<tr><td><span class="lnk" data-addr="${esc(x.address)}">${esc(x.address)}</span></td><td><span class="site" data-site="${esc(x.site)}" style="cursor:pointer">${esc(x.site)}</span></td><td>${n(x.count)}</td><td class="mut">${fmt(x.first_at)}</td><td class="mut">${fmt(x.last_at)}</td></tr>`).join("")}</table>${r.rows.length?"":'<p class="mut">कुछ नहीं मिला</p>'}${pager(r)}`;
+    }
+    P.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{siteMode=b.dataset.m;page=0;render()});bindCommon(P);bindPager();return;
+  }
   if(tab==="messages"){
-    const rows=data.messages.filter(m=>!q||(m.address+m.sender+m.subject).toLowerCase().includes(q));
-    P.innerHTML=`<table><tr><th>वेबसाइट</th><th>पता</th><th>भेजने वाला</th><th>विषय</th><th>समय</th><th></th></tr>${rows.map(m=>`<tr><td><span class="site">${esc(siteOf(m.sender,m.subject))}</span></td><td>${esc(m.address)}</td><td class="mut">${esc(m.sender)}</td><td>${esc(m.subject)||"—"}</td><td class="mut">${fmt(m.received_at)}</td><td><button data-open="${m.id}">खोलें</button></td></tr>`).join("")}</table>`;
-    P.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openMail(b.dataset.open));
-  } else if(tab==="addresses"){
-    const rows=data.addresses.filter(a=>!q||a.address.toLowerCase().includes(q));
-    P.innerHTML=`<table><tr><th>पता</th><th>मेल</th><th>बना</th><th>स्थिति</th><th></th></tr>${rows.map(a=>`<tr><td>${esc(a.address)}</td><td>${a.msgs}</td><td class="mut">${fmt(a.created_at)}</td><td>${a.deleted?'<span style="color:var(--bad)">हटाया</span>':'<span style="color:var(--ok)">सक्रिय</span>'}</td><td><button class="bad" data-del="${esc(a.address)}">हटाएँ</button></td></tr>`).join("")}</table>`;
-    P.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("यह पता और इसके सारे मेल हटाएँ? पता दोबारा किसी को नहीं मिलेगा।")){await call("/admin/address/delete?address="+encodeURIComponent(b.dataset.del),{method:"POST"});load()}});
-  } else if(tab==="premium"){
-    const rows=data.users.filter(u=>!q||(u.email+(u.address||"")).toLowerCase().includes(q));
-    const st=u=>u.premium_until>=4102444800?'<span style="color:var(--ok)">हमेशा</span>':u.premium_until>data.now?'<span style="color:var(--ok)">'+new Date(u.premium_until*1000).toLocaleDateString()+' तक</span>':'<span class="mut">नहीं</span>';
-    P.innerHTML=`<div class="stat" style="margin-bottom:12px"><b style="font-size:16px">फ़्री में Premium दें</b>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="input" id="gemail" placeholder="user@gmail.com" style="flex:1;min-width:200px">
+    const r=await call(addrFilter?`/admin/messages?address=${enc(addrFilter)}&page=${page}`:`/admin/messages?q=${q}&page=${page}`);
+    P.innerHTML=(addrFilter?`<p><button id="clr">✕</button> सिर्फ़ <b>${esc(addrFilter)}</b> के मेल</p>`:"")+mailRows(r.rows)+(r.rows.length?"":'<p class="mut">कोई मेल नहीं (मेल 7 दिन बाद अपने-आप हटते हैं)</p>')+pager(r);
+    if($("clr"))$("clr").onclick=()=>{addrFilter="";page=0;render()};bindCommon(P);bindPager();return;
+  }
+  if(tab==="addresses"){
+    const r=await call(`/admin/addresses?q=${q}&page=${page}`);
+    P.innerHTML=`<table><tr><th>पता</th><th>मेल</th><th>वेबसाइटें</th><th>बना</th><th>स्थिति</th><th></th></tr>${r.rows.map(a=>`<tr><td><span class="lnk" data-addr="${esc(a.address)}">${esc(a.address)}</span>${a.premium?" ⭐":""}</td><td>${a.msgs}</td><td>${a.sites}</td><td class="mut">${fmt(a.created_at)}</td><td>${a.deleted?'<span style="color:var(--bad)">हटाया</span>':'<span style="color:var(--ok)">सक्रिय</span>'}</td><td>${a.deleted?"":`<button class="bad" data-del="${esc(a.address)}">हटाएँ</button>`}</td></tr>`).join("")}</table>${pager(r)}`;
+    P.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("यह पता और इसके सारे मेल हटाएँ? पता दोबारा किसी को नहीं मिलेगा।")){await call("/admin/address/delete?address="+enc(b.dataset.del),{method:"POST"});render()}});
+    bindCommon(P);bindPager();return;
+  }
+  if(tab==="premium"){
+    const [us,pay]=await Promise.all([call(`/admin/users?q=${q}&page=${page}`),call(`/admin/payments?q=${q}`)]);
+    const st=u=>u.premium_until>=4102444800?'<span style="color:var(--ok)">हमेशा</span>':u.premium_until>us.now?'<span style="color:var(--ok)">'+new Date(u.premium_until*1000).toLocaleDateString()+' तक</span>':'<span class="mut">नहीं</span>';
+    P.innerHTML=`<div class="sec"><h3>फ़्री में Premium दें</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="input" id="gemail" placeholder="user@gmail.com" style="flex:1;min-width:200px">
       <select class="input" id="gdays"><option value="30">30 दिन</option><option value="90">90 दिन</option><option value="365">1 साल</option><option value="0">हमेशा के लिए</option></select>
       <button class="pri" id="gbtn2">Premium दें</button></div><p class="mut">यूज़र को उसी Google ईमेल से premium पेज पर लॉगिन करना होगा।</p></div>
-      <table><tr><th>Google ईमेल</th><th>Premium पता</th><th>Premium</th><th>कैसे</th><th></th></tr>${rows.map(u=>`<tr><td>${esc(u.email)}</td><td>${esc(u.address||"—")}</td><td>${st(u)}</td><td class="mut">${u.granted_by==="admin"?"एडमिन ने दिया":"पेमेंट"}</td><td>${u.premium_until>data.now?`<button class="bad" data-rev="${esc(u.email)}">हटाएँ</button>`:""}</td></tr>`).join("")}</table>
-      <h3>पेमेंट</h3><table><tr><th>ईमेल</th><th>तरीका</th><th>रकम</th><th>दिन</th><th>स्थिति</th><th>समय</th></tr>${data.payments.map(x=>`<tr><td>${esc(x.email)}</td><td>${esc(x.provider)}</td><td>${x.amount?(x.amount/100)+" "+esc(x.currency):"फ़्री"}</td><td>${x.days||"∞"}</td><td>${esc(x.status)}</td><td class="mut">${fmt(x.created_at)}</td></tr>`).join("")}</table>`;
-    $("gbtn2").onclick=async()=>{const e=$("gemail").value.trim();if(!e)return;const r=await call("/admin/premium/grant",{method:"POST",body:JSON.stringify({email:e,days:$("gdays").value})});if(r.error)alert(r.error);else{alert("✓ Premium दिया गया");load()}};
-    P.querySelectorAll("[data-rev]").forEach(b=>b.onclick=async()=>{if(confirm(b.dataset.rev+" का Premium हटाएँ?")){await call("/admin/premium/revoke",{method:"POST",body:JSON.stringify({email:b.dataset.rev})});load()}});
-  } else {
-    const rows=data.reports;
-    P.innerHTML=rows.length?`<table><tr><th>पता</th><th>भेजने वाला</th><th>विषय</th><th>कारण</th><th>समय</th><th></th></tr>${rows.map(r=>`<tr><td>${esc(r.address)}</td><td class="mut">${esc(r.sender)}</td><td>${esc(r.subject)}</td><td>${esc(r.reason)}</td><td class="mut">${fmt(r.created_at)}</td><td><button data-dis="${r.id}">हटाएँ</button></td></tr>`).join("")}</table>`:`<p class="mut">कोई रिपोर्ट नहीं।</p>`;
-    P.querySelectorAll("[data-dis]").forEach(b=>b.onclick=async()=>{await call("/admin/report/dismiss?id="+b.dataset.dis,{method:"POST"});load()});
+      <table><tr><th>Google ईमेल</th><th>Premium पते</th><th>Premium</th><th>कैसे</th><th></th></tr>${us.rows.map(u=>`<tr><td>${esc(u.email)}</td><td>${u.n?`<b>${u.n}</b> <span class="mut">${esc(u.addrs||"")}${u.n>3?"…":""}</span>`:"—"}</td><td>${st(u)}</td><td class="mut">${u.granted_by==="admin"?"एडमिन ने दिया":"पेमेंट"}</td><td>${u.premium_until>us.now?`<button class="bad" data-rev="${esc(u.email)}">हटाएँ</button>`:""}</td></tr>`).join("")}</table>${pager(us)}
+      <h3>पेमेंट</h3><table><tr><th>ईमेल</th><th>तरीका</th><th>रकम</th><th>दिन</th><th>स्थिति</th><th>समय</th></tr>${pay.rows.map(x=>`<tr><td>${esc(x.email)}</td><td>${esc(x.provider)}</td><td>${x.amount?(x.amount/100)+" "+esc(x.currency):"फ़्री"}</td><td>${x.days||"∞"}</td><td>${esc(x.status)}</td><td class="mut">${fmt(x.created_at)}</td></tr>`).join("")}</table>`;
+    $("gbtn2").onclick=async()=>{const e=$("gemail").value.trim();if(!e)return;const r=await call("/admin/premium/grant",{method:"POST",body:JSON.stringify({email:e,days:$("gdays").value})});if(r.error)alert(r.error);else{alert("✓ Premium दिया गया");render()}};
+    P.querySelectorAll("[data-rev]").forEach(b=>b.onclick=async()=>{if(confirm(b.dataset.rev+" का Premium हटाएँ?")){await call("/admin/premium/revoke",{method:"POST",body:JSON.stringify({email:b.dataset.rev})});render()}});
+    bindPager();return;
   }
+  if(tab==="reports"){
+    const r=await call(`/admin/reports?page=${page}`);
+    P.innerHTML=r.rows.length?`<table><tr><th>पता</th><th>भेजने वाला</th><th>विषय</th><th>कारण</th><th>समय</th><th></th></tr>${r.rows.map(x=>`<tr><td>${esc(x.address)}</td><td class="mut">${esc(x.sender)}</td><td>${esc(x.subject)}</td><td>${esc(x.reason)}</td><td class="mut">${fmt(x.created_at)}</td><td><button data-dis="${x.id}">हटाएँ</button> <button class="bad" data-blk="${esc(x.address)}">पता बंद</button></td></tr>`).join("")}</table>${pager(r)}`:`<p class="mut">कोई रिपोर्ट नहीं।</p>`;
+    P.querySelectorAll("[data-dis]").forEach(b=>b.onclick=async()=>{await call("/admin/report/dismiss?id="+b.dataset.dis,{method:"POST"});render()});
+    P.querySelectorAll("[data-blk]").forEach(b=>b.onclick=async()=>{if(confirm(b.dataset.blk+" बंद करें?")){await call("/admin/block?address="+enc(b.dataset.blk),{method:"POST"});render()}});
+    bindPager();return;
+  }
+  if(tab==="gsc") return renderGsc(false);
 }
+async function renderGsc(force){
+  const P=$("panel");P.innerHTML='<p class="mut">Google से डेटा ला रहा है…</p>';
+  const r=await call(`/admin/gsc?days=${gdays}${force?"&force=1":""}`);
+  if(!r.setup){P.innerHTML='<div class="sec"><h3>🔍 Google सर्च</h3><p class="mut">Search Console जोड़ना बाकी है। एक बार सेटअप होते ही यहाँ क्लिक, इम्प्रेशन और सर्च शब्द दिखेंगे।</p></div>';return}
+  if(r.no_access){P.innerHTML=`<div class="sec"><h3>🔍 Google सर्च</h3><p class="mut">Search Console में इस ईमेल को "उपयोगकर्ता" के रूप में जोड़ना बाकी है:</p><p><b>${esc(r.email)}</b></p></div>`;return}
+  if(r.error){P.innerHTML=`<div class="sec"><p style="color:var(--bad)">${esc(r.error)}</p></div>`;return}
+  const t=r.totals,seg=`<div class="seg" style="margin-bottom:10px">${[7,28,90].map(d=>`<button data-d="${d}" class="${d===gdays?"on":""}">${d} दिन</button>`).join(" ")} <button id="gfr">⟳ ताज़ा</button></div>`;
+  const bd=r.byDate||[],mx=Math.max(1,...bd.map(x=>x.impressions)),W=Math.max(bd.length,1);
+  const chart=bd.length?`<svg viewBox="0 0 ${W*10} 100" preserveAspectRatio="none" style="width:100%;height:120px;background:#12151d;border-radius:8px">${bd.map((x,i)=>`<rect x="${i*10+1}" y="${100-x.impressions/mx*95}" width="8" height="${x.impressions/mx*95}" fill="#8b74ff55"><title>${x.keys[0]}: ${x.impressions} इम्प्रेशन, ${x.clicks} क्लिक</title></rect><rect x="${i*10+2}" y="${100-x.clicks/mx*95}" width="6" height="${x.clicks/mx*95}" fill="#2ecc71"/>`).join("")}</svg><p class="mut">बैंगनी = इम्प्रेशन, हरा = क्लिक</p>`:'<p class="mut">अभी डेटा नहीं</p>';
+  const tbl=(rows,h)=>rows.length?`<table><tr><th>${h}</th><th>क्लिक</th><th>इम्प्रेशन</th><th>CTR</th><th>पोज़िशन</th></tr>${rows.map(x=>`<tr><td style="word-break:break-all">${esc(String(x.keys[0]).replace("https://tezmail.xyz",""))||"/"}</td><td>${n(x.clicks)}</td><td>${n(x.impressions)}</td><td>${(x.ctr*100).toFixed(1)}%</td><td>${x.position.toFixed(1)}</td></tr>`).join("")}</table>`:'<p class="mut">अभी डेटा नहीं</p>';
+  P.innerHTML=seg+`<div class="cards"><div class="stat"><b>${n(t.clicks)}</b><span>क्लिक</span></div><div class="stat"><b>${n(t.impressions)}</b><span>इम्प्रेशन</span></div><div class="stat"><b>${(t.ctr*100).toFixed(1)}%</b><span>CTR</span></div><div class="stat"><b>${t.position?t.position.toFixed(1):"—"}</b><span>औसत पोज़िशन</span></div></div>
+   <div class="sec">${chart}<p class="mut">${r.start} से ${r.end} · Google का डेटा 2-3 दिन देर से आता है</p></div>
+   <div class="sec"><h3>किन शब्दों से लोग आए</h3><input class="input" id="qf" placeholder="शब्द खोजें…" style="width:100%;margin-bottom:8px"><div id="qt">${tbl(r.queries||[],"सर्च शब्द")}</div></div>
+   <div class="sec"><h3>टॉप पेज</h3>${tbl(r.pages||[],"पेज")}</div>
+   <div class="grid2"><div class="sec"><h3>देश</h3>${tbl(r.countries||[],"देश")}</div><div class="sec"><h3>डिवाइस</h3>${tbl(r.devices||[],"डिवाइस")}</div></div>`;
+  P.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{gdays=+b.dataset.d;renderGsc(false)});$("gfr").onclick=()=>renderGsc(true);
+  $("qf").oninput=e=>{const v=e.target.value.toLowerCase();$("qt").innerHTML=tbl((r.queries||[]).filter(x=>x.keys[0].toLowerCase().includes(v)),"सर्च शब्द")};
+}
+$("sbar").classList.add("hide");
 let openId=null;
 async function openMail(id){
   const m=await call("/admin/message?id="+id);if(m.error)return;openId=id;
@@ -160,6 +224,6 @@ async function openMail(id){
   $("viewer").style.display="grid";
 }
 $("vclose").onclick=()=>$("viewer").style.display="none";
-$("vdel").onclick=async()=>{await call("/admin/message/delete?id="+openId,{method:"POST"});$("viewer").style.display="none";load()};
+$("vdel").onclick=async()=>{await call("/admin/message/delete?id="+openId,{method:"POST"});$("viewer").style.display="none";render()};
 </script>
 </body></html>

@@ -53,9 +53,9 @@ const $=id=>document.getElementById(id);
 if(localStorage.light==="1")document.body.classList.add("light");
 const L={back:"← Inbox",nf:"Email not found. It may have expired or been deleted.",code:"Verification code",copy:"Copy",copied:"Copied!",del:"🗑 Delete email",rep:"⚠ Report",confirm:"Delete this email?",to:"To",reason:"Reason for report",done:"Thanks, reported.",link:"Verification link",open:"Open link",none:"No OTP code or verification link found in this email."};
 $("back").textContent=L.back;
-const token=localStorage.tz_token||"",paddr=localStorage.tz_paddr||"",ptoken=localStorage.tz_ptoken||"",cur=localStorage.tz_cur||"";
+const token=localStorage.tz_token||"",paddr=localStorage.tz_paddr||"",paddrs=(localStorage.tz_paddrs||localStorage.tz_paddr||"").split(",").filter(Boolean),ptoken=localStorage.tz_ptoken||"",cur=localStorage.tz_cur||"";
 const id=new URLSearchParams(location.search).get("id")||"";
-const api=async(path,opt={})=>{const tk=(paddr&&cur===paddr)?ptoken:token;const r=await fetch(path,{...opt,headers:{"content-type":"application/json","x-token":tk}});return r.json()};
+const api=async(path,opt={})=>{const tk=(paddrs.includes(cur))?ptoken:token;const r=await fetch(path,{...opt,headers:{"content-type":"application/json","x-token":tk}});return r.json()};
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const toast=m=>{const e=$("toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1600)};
 (async()=>{

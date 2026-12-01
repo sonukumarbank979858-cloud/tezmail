@@ -183,14 +183,14 @@ footer a{color:var(--mut);margin:0 6px}
 
 <script>
 const $=id=>document.getElementById(id);
-let token=localStorage.tz_token||"",paddr=localStorage.tz_paddr||"",ptoken=localStorage.tz_ptoken||"",cur=localStorage.tz_cur||"";
-const api=async(path,opt={})=>{const tk=(paddr&&cur===paddr&&!path.startsWith("/api/new")&&!path.startsWith("/api/addresses"))?ptoken:token;const r=await fetch(path,{...opt,headers:{"content-type":"application/json","x-token":tk,...(opt.headers||{})}});return r.json()};
+let token=localStorage.tz_token||"",paddr=localStorage.tz_paddr||"",paddrs=(localStorage.tz_paddrs||localStorage.tz_paddr||"").split(",").filter(Boolean),ptoken=localStorage.tz_ptoken||"",cur=localStorage.tz_cur||"";
+const api=async(path,opt={})=>{const tk=(paddrs.includes(cur)&&!path.startsWith("/api/new")&&!path.startsWith("/api/addresses"))?ptoken:token;const r=await fetch(path,{...opt,headers:{"content-type":"application/json","x-token":tk,...(opt.headers||{})}});return r.json()};
 const toast=m=>{const e=$("toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1600)};
 const EMPTY=`<div class="empty"><svg width="120" height="120" viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="54" stroke="currentColor" stroke-opacity=".25" stroke-width="4" stroke-dasharray="70 18"/></svg><div style="margin-top:-82px;font-size:42px">✉️</div><h3 style="margin-top:34px">Your inbox is empty</h3><div>Waiting for incoming emails… new mail appears here automatically.</div><div style="margin-top:10px;font-size:13px">No OTP or verification link received yet.</div></div>`;
 const LOADING=$("list").innerHTML;
 async function newAddr(){$("addr").textContent="Creating…";$("list").innerHTML=LOADING;const r=await api("/api/new",{method:"POST",body:JSON.stringify({})});if(r.error){toast("Error: "+r.error);return}token=r.token;localStorage.tz_token=token;setCur(r.address);loadMine()}
 function setCur(a){cur=a;localStorage.tz_cur=a;$("addr").textContent=a;$("qrimg").src="https://api.qrserver.com/v1/create-qr-code/?size=170x170&data="+encodeURIComponent(a);loadInbox()}
-async function loadMine(){const r=await api("/api/addresses");const list=r.addresses||[];if(paddr)list.unshift({address:paddr});const s=$("mine");s.innerHTML="";list.forEach(a=>{const o=document.createElement("option");o.value=a.address;o.textContent=(a.address===paddr?"★ ":"")+a.address;if(a.address===cur)o.selected=true;s.appendChild(o)});s.style.display=list.length>1?"":"none";
+async function loadMine(){const r=await api("/api/addresses");const list=r.addresses||[];paddrs.slice().reverse().forEach(a=>list.unshift({address:a}));const s=$("mine");s.innerHTML="";list.forEach(a=>{const o=document.createElement("option");o.value=a.address;o.textContent=(paddrs.includes(a.address)?"★ ":"")+a.address;if(a.address===cur)o.selected=true;s.appendChild(o)});s.style.display=list.length>1?"":"none";
  if(!list.some(a=>a.address===cur)){if(list.length)setCur(list[0].address);else newAddr()}else setCur(cur)}
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=s=>{const d=new Date(s*1000),n=new Date(),sec=Math.floor((n-d)/1000);if(sec<60)return "just now";if(sec<3600)return Math.floor(sec/60)+" min ago";return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString()};
@@ -207,7 +207,7 @@ $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(cur)}catch(e
 $("newbtn").onclick=async()=>{lastCount=-1;await newAddr();toast("New address ready")};
 $("refresh").onclick=()=>{$("list").innerHTML=LOADING;loadInbox()};
 $("qrbtn").onclick=()=>{$("qr").style.display=$("qr").style.display==="block"?"none":"block"};
-$("del").onclick=async()=>{if(cur===paddr){toast("Premium addresses can't be deleted here");return}if(!confirm("Delete this address and its inbox? It can never be used again."))return;await api("/api/delete?address="+encodeURIComponent(cur),{method:"POST"});cur="";localStorage.tz_cur="";lastCount=-1;loadMine()};
+$("del").onclick=async()=>{if(paddrs.includes(cur)){toast("Premium addresses can't be deleted here");return}if(!confirm("Delete this address and its inbox? It can never be used again."))return;await api("/api/delete?address="+encodeURIComponent(cur),{method:"POST"});cur="";localStorage.tz_cur="";lastCount=-1;loadMine()};
 $("mine").onchange=e=>{lastCount=-1;$("list").innerHTML=LOADING;setCur(e.target.value)};
 const setTheme=l=>{document.body.classList.toggle("light",l);$("theme").textContent=l?"🌙":"☀️"};setTheme(localStorage.light==="1");$("theme").onclick=()=>{const l=!document.body.classList.contains("light");localStorage.light=l?"1":"0";setTheme(l)};
 (async()=>{if(cur)$("addr").textContent=cur;await loadMine();setInterval(()=>{if(!document.hidden)loadInbox()},5000)})();
