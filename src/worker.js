@@ -514,6 +514,8 @@ export default {
 
 const CT = { html: "text/html; charset=utf-8", js: "application/javascript; charset=utf-8", css: "text/css; charset=utf-8", xml: "application/xml; charset=utf-8", txt: "text/plain; charset=utf-8", svg: "image/svg+xml", png: "image/png", ico: "image/x-icon", webmanifest: "application/manifest+json" };
 function serveStatic(p) {
+  const CLEAN = /^\/(index|about|privacy|terms|contact|guides|guide-[a-z-]+)\.html$/;
+  if (CLEAN.test(p)) return new Response(null, { status: 301, headers: { location: "https://tezmail.xyz" + (p === "/index.html" ? "/" : p.slice(0, -5)) } });
   if (p === "/" || p === "") p = "/index.html";
   if (!STATIC[p] && STATIC[p + ".html"]) p = p + ".html";
   const body = STATIC[p];
