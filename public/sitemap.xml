@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://tezmail.xyz/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://tezmail.xyz/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://tezmail.xyz/premium</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://tezmail.xyz/guides</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://tezmail.xyz/guides</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://tezmail.xyz/about</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://tezmail.xyz/privacy</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://tezmail.xyz/terms</loc><lastmod>2026-11-29</lastmod></url>
@@ -13,4 +13,14 @@
   <url><loc>https://tezmail.xyz/guide-online-privacy</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://tezmail.xyz/guide-temp-mail-vs-alias</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://tezmail.xyz/guide-when-not-to-use-temp-mail</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://tezmail.xyz/guide-spot-phishing-emails</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://tezmail.xyz/guide-strong-passwords</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://tezmail.xyz/guide-data-breach-steps</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://tezmail.xyz/guide-two-factor-authentication</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://tezmail.xyz/guide-how-email-works</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://tezmail.xyz/guide-test-signup-forms</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://tezmail.xyz/guide-unsubscribe-newsletters</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://tezmail.xyz/guide-kids-online-privacy</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://tezmail.xyz/guide-public-wifi-safety</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://tezmail.xyz/guide-verification-links-otp</loc><lastmod>2026-12-04</lastmod></url>
 </urlset>

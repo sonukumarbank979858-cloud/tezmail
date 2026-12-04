@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to Spot a Phishing Email: Warning Signs and What to Do | TezMail</title>
+<meta name="description" content="Learn the warning signs of phishing emails, how to check senders and links safely, what to do if you clicked, and how to report scams.">
+<link rel="canonical" href="https://tezmail.xyz/guide-spot-phishing-emails">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Spot a Phishing Email: Warning Signs and What to Do | TezMail">
+<meta property="og:description" content="Learn the warning signs of phishing emails, how to check senders and links safely, what to do if you clicked, and how to report scams.">
+<meta property="og:url" content="https://tezmail.xyz/guide-spot-phishing-emails">
+<meta property="og:site_name" content="TezMail">
+<meta name="theme-color" content="#12141c">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to Spot a Phishing Email: Warning Signs and What to Do", "description": "Learn the warning signs of phishing emails, how to check senders and links safely, what to do if you clicked, and how to report scams.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "inLanguage": "en", "author": {"@type": "Organization", "name": "TezMail Team", "url": "https://tezmail.xyz/about"}, "publisher": {"@type": "Organization", "name": "TezMail", "url": "https://tezmail.xyz/"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://tezmail.xyz/guide-spot-phishing-emails"}, "wordCount": 1234}</script>
+<style>
+:root{--bg:#12141c;--bg2:#181b26;--card:#1c2030;--tx:#eef0f6;--mut:#9aa3b5;--ac:#7c5cff;--ac2:#18c79a;--bd:#2b3042;--gold:#ffd23f}
+.light{--bg:#f4f6fb;--bg2:#ffffff;--card:#ffffff;--tx:#141826;--mut:#5f6b80;--bd:#e3e7ef}
+*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+a{color:var(--ac);overflow-wrap:anywhere}
+.wrap{max-width:960px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:12px 0;gap:8px}
+header .wrap.nav{padding:12px 16px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:22px;letter-spacing:.5px;text-decoration:none;color:var(--tx);white-space:nowrap}
+.logo svg{flex:none}.logo b{color:var(--ac2)}
+.nbtn{display:flex;gap:8px;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:9px 14px;transition:.15s}
+button:hover{transform:translateY(-1px)}
+.prem{background:var(--gold);color:#111;border:0;font-weight:800;border-radius:999px;font-size:14px;padding:8px 14px;white-space:nowrap}
+.icon{padding:8px 11px;font-size:14px}
+footer{border-top:1px solid var(--bd);padding:26px 0;text-align:center;color:var(--mut);font-size:14px;margin-top:30px}
+footer a{color:var(--mut);margin:0 6px;display:inline-block}
+@media(max-width:380px){.logo{font-size:19px}.logo svg{width:30px;height:24px}}
+
+.adbox{max-width:760px;margin:16px auto;padding:0 16px;text-align:center}.adlabel{font-size:11px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.art{max-width:720px;margin:0 auto;padding:0 16px}
+.crumb{max-width:720px;margin:18px auto 0;padding:0 16px;font-size:14px;color:var(--mut)}
+.crumb a{color:var(--mut);text-decoration:none}.crumb a:hover{color:var(--ac)}
+.art h1{font-size:clamp(26px,6.4vw,38px);line-height:1.2;font-weight:900;margin:10px 0 10px}
+.meta{color:var(--mut);font-size:14px;margin-bottom:22px}
+.art .body{font-size:17px;line-height:1.75}
+.art .body p{margin:0 0 18px}
+.art .lead{font-size:18.5px;color:var(--tx)}
+.art h2{font-size:clamp(21px,5vw,26px);line-height:1.3;margin:34px 0 12px;font-weight:800}
+.art h3{font-size:19px;line-height:1.35;margin:24px 0 8px;font-weight:700}
+.art ul,.art ol{padding-left:24px;margin:0 0 18px}.art li{margin:6px 0}
+.art code{background:var(--bg2);border:1px solid var(--bd);border-radius:6px;padding:1px 6px;font-size:.9em;word-break:break-all}
+.tbl{overflow-x:auto;margin:0 0 20px;border:1px solid var(--bd);border-radius:14px}
+.tbl table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+.tbl th{background:var(--bg2)}.tbl tr:last-child td{border-bottom:0}.tbl td:first-child{font-weight:700}
+.cta{margin:30px 0;padding:22px 20px;border-radius:18px;border:1px solid var(--bd);background:radial-gradient(500px 200px at 0% 0%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),var(--card);text-align:center}
+.cta h2{margin:0 0 6px!important;font-size:21px!important}.cta p{margin:0 0 14px!important;color:var(--mut);font-size:15.5px}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:800;text-decoration:none;padding:11px 20px;border-radius:999px}
+.rel{border-top:1px solid var(--bd);margin-top:30px;padding-top:6px}
+.rel ul{list-style:none;padding:0!important}.rel li{margin:0!important;border-bottom:1px solid var(--bd)}.rel li:last-child{border-bottom:0}
+.rel a{display:block;padding:12px 0;text-decoration:none;font-weight:700}
+.hero{background:radial-gradient(900px 360px at 50% -20%,color-mix(in srgb,var(--ac) 32%,transparent),transparent 70%),radial-gradient(600px 260px at 90% 20%,color-mix(in srgb,var(--ac2) 16%,transparent),transparent 70%);padding:30px 0 20px;text-align:center}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,6vw,38px);font-weight:900}.hero p{margin:0 auto;color:var(--mut);max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;max-width:960px;margin:10px auto 0}
+.gcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;text-decoration:none;color:var(--tx);transition:.15s}
+.gcard:hover{transform:translateY(-2px);border-color:var(--ac)}
+.gcard h2{font-size:18.5px;line-height:1.35;margin:0 0 8px}.gcard p{margin:0 0 14px;color:var(--mut);font-size:15px;flex:1}
+.gcard span{font-size:13px;font-weight:700;color:var(--ac2)}
+@media(max-width:340px){.grid{grid-template-columns:1fr}}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<meta name="google-adsense-account" content="ca-pub-8408669761802682">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8408669761802682" crossorigin="anonymous"></script>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="/"><svg width="36" height="28" viewBox="0 0 36 28"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#18c79a"/></linearGradient></defs><rect width="36" height="28" rx="6" fill="url(#lg)"/><path d="M6 8l12 9 12-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>TEZ<b>MAIL</b></a>
+  <div class="nbtn"><a href="/premium.html"><button class="prem">⭐ Premium</button></a><button id="theme" class="icon" aria-label="Toggle theme">☀️</button></div>
+</div></header>
+
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides">Guides</a></nav>
+<div class="adbox" data-pos="top"></div>
+<main><article class="art">
+<h1>How to Spot a Phishing Email: Warning Signs and What to Do</h1>
+<div class="meta">By TezMail Team · <time datetime="2026-12-04">December 4, 2026</time> · 6 min read</div>
+<div class="body">
+<p class="lead">A phishing email is a message designed to trick you into handing over something valuable: a password, a one-time code, card details, or simply a click that installs something harmful. Phishing works not because people are careless, but because the messages are built to look normal and create just enough pressure to make you act quickly. The good news is that most phishing emails share a handful of warning signs you can learn to recognise in seconds.</p>
+
+<h2>What phishing is trying to get</h2>
+<p>Almost every phishing message wants you to do one of four things:</p>
+<ul>
+<li><strong>Sign in on a fake page</strong> that looks like your bank, email provider, delivery company or a popular app, so the attacker can capture your username and password.</li>
+<li><strong>Share a code</strong>, such as a one-time password (OTP) or a two-step verification code, which lets the attacker get past your account's extra protection.</li>
+<li><strong>Pay money</strong>, for example a "customs fee", an "overdue invoice" or a gift card purchase for your "boss".</li>
+<li><strong>Open an attachment or download</strong> that installs malware.</li>
+</ul>
+<p>Keeping these goals in mind helps. Whenever an email asks you to do one of these things, slow down and check it before acting.</p>
+
+<h2>The most common warning signs</h2>
+
+<h3>1. Urgency or fear</h3>
+<p>"Your account will be closed in 24 hours." "Unusual sign-in detected, verify now." "Your parcel is on hold." Phishing relies on pressure, because a person in a hurry checks less. Real organisations do send time-sensitive messages, but a strong emotional push should always make you pause rather than rush.</p>
+
+<h3>2. A sender address that doesn't quite match</h3>
+<p>The display name can say anything, such as "PayPal Support" or "HR Department". What matters is the actual address behind it. On a phone, tap the sender's name to reveal the full address. Look for:</p>
+<ul>
+<li>Lookalike domains, such as an extra letter, a swapped letter, or a number in place of a letter.</li>
+<li>A company name placed before an unrelated domain, such as <code>support.yourbank@random-domain.com</code>.</li>
+<li>A free webmail address used by someone claiming to be a large company or government office.</li>
+</ul>
+
+<h3>3. Links that go somewhere unexpected</h3>
+<p>On a computer, hover your mouse over a link (without clicking) and look at the address that appears, usually in the bottom corner of the window. On a phone, press and hold the link to preview it. The important part is the main domain just before the first single slash. In <code>https://login.example.com.verify-account.net/</code>, the real domain is <code>verify-account.net</code>, not <code>example.com</code>.</p>
+
+<h3>4. Requests for codes or passwords</h3>
+<p>No legitimate bank, email provider or app will ask you to reply with your password, PIN or a one-time code. A code sent to you is meant to be typed only into the official app or website you are signing in to yourself. If someone asks you to read it out or forward it, that is a scam.</p>
+
+<h3>5. Unexpected attachments</h3>
+<p>Be wary of invoices, "shipping documents" or "scanned files" you were not expecting, especially compressed files, files that ask you to enable macros, or documents that immediately ask you to sign in to view them.</p>
+
+<h3>6. Generic greetings and odd details</h3>
+<p>"Dear customer" instead of your name, an order you never placed, or a service you don't use are all clues. Spelling mistakes used to be a reliable sign, but many scam emails are now well written, so don't treat good grammar as proof that a message is genuine.</p>
+
+<h3>7. Something that is too good to be true</h3>
+<p>Lottery wins, unclaimed refunds, inheritance offers and "you have been selected" prizes are classic bait. If you didn't enter, you didn't win.</p>
+
+<h2>How to check a suspicious email safely</h2>
+<p>When an email worries you, the safest approach is to <strong>never use the links or phone numbers inside it</strong>. Instead:</p>
+<ol>
+<li><strong>Go to the source yourself.</strong> Open the company's app, or type its web address into your browser, and sign in there. If there really is a problem with your account, you will see it.</li>
+<li><strong>Call a number you already trust</strong>, such as the one printed on your card or on the official website, not one provided in the email.</li>
+<li><strong>Ask the person directly</strong> through a different channel if the email claims to come from a colleague, friend or family member, especially when it involves money or gift cards.</li>
+<li><strong>Check the full headers</strong> if you are comfortable doing so. Many email apps offer "Show original" or "View source", which can reveal where a message really came from and whether it passed authentication checks.</li>
+</ol>
+
+<h2>Phishing beyond email</h2>
+<p>The same tricks appear in text messages (sometimes called "smishing"), phone calls ("vishing"), social media messages and QR codes printed on posters or letters. A fake delivery text and a fake bank email are the same scam in a different wrapper. Apply the same rule: don't act on the message itself; go to the official app or website independently.</p>
+
+<h2>What to do if you clicked or replied</h2>
+<p>Mistakes happen to careful people too. Acting quickly limits the damage:</p>
+<ul>
+<li><strong>If you entered a password</strong>, change it immediately from the real website or app, and change it anywhere else you used the same password.</li>
+<li><strong>If you shared a one-time code</strong>, sign in to the account directly, check for changes to your email address, phone number or recovery options, and sign out of all other sessions if the service allows it.</li>
+<li><strong>If you shared card or bank details</strong>, contact your bank using the number on your card or in its official app. Banks can block cards and watch for suspicious payments.</li>
+<li><strong>If you opened an attachment</strong>, disconnect from the internet, run a full scan with your security software, and ask for help from your IT team if it is a work device.</li>
+<li><strong>Turn on two-step verification</strong> for your important accounts if you haven't already. Our guide to <a href="/guide-two-factor-authentication">two-factor authentication</a> explains the options.</li>
+</ul>
+
+<h2>How to report phishing</h2>
+<p>Reporting helps protect other people. Most email providers have a "Report phishing" or "Report spam" option in the message menu; use it rather than simply deleting the email. Many banks and large companies also publish an address for forwarding suspected scams. If you are at work, follow your organisation's process, as security teams often want to see suspicious messages quickly. If you lost money, contact your bank first and then your local cybercrime reporting service.</p>
+
+<h2>Reduce your exposure in the first place</h2>
+<p>Every place that stores your email address is another place it can leak from and another list that scammers may eventually get. Keeping your main address for important accounts only, and using a separate or temporary address for one-off sign-ups, means fewer phishing attempts reach the inbox that matters. Messages that arrive at a throwaway address you used for a quiz or a free download are easier to ignore, because you know nothing important lives there.</p>
+
+<h2>Quick checklist</h2>
+<ul>
+<li>Pause when a message creates urgency or fear.</li>
+<li>Check the real sender address, not just the display name.</li>
+<li>Preview links before tapping and read the real domain.</li>
+<li>Never share passwords or one-time codes with anyone.</li>
+<li>Go to the official app or website yourself instead of using email links.</li>
+<li>Report suspicious messages rather than just deleting them.</li>
+</ul>
+
+<div class="cta"><h2>Keep your main inbox out of risky sign-ups</h2><p>Use a free, receive-only temporary address for one-time forms and downloads.</p><a class="btn" href="/">Get a free temporary email</a></div>
+<section class="rel"><h2>Related guides</h2><ul><li><a href="/guide-avoid-spam">How to Keep Your Real Inbox Free of Spam: A Practical Guide</a></li><li><a href="/guide-data-breach-steps">Your Data Was in a Breach: What to Do Next, Step by Step</a></li><li><a href="/guide-two-factor-authentication">Two-Factor Authentication Explained: SMS vs Authenticator Apps vs Security Keys</a></li></ul></section>
+</div>
+</article></main>
+<div class="adbox" data-pos="bottom"></div>
+<footer><div class="wrap"><a href="/">Home</a>·<a href="/premium.html">Premium</a>·<a href="/about.html">About</a>·<a href="/guides">Guides</a>·<a href="/privacy.html">Privacy</a>·<a href="/terms.html">Terms</a>·<a href="/contact.html">Contact</a><br>© 2026 TezMail</div></footer>
+<script>
+(function(){var b=document.getElementById("theme");function set(l){document.body.classList.toggle("light",l);if(b)b.textContent=l?"🌙":"☀️"}set(localStorage.light==="1");if(b)b.onclick=function(){var l=!document.body.classList.contains("light");localStorage.light=l?"1":"0";set(l)}})();
+</script>
+<script src="/ads.js"></script>
+</body></html>

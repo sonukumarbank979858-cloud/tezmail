@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Public Wi-Fi Safety: Practical Tips for Cafés, Airports and Hotels | TezMail</title>
+<meta name="description" content="What the real risks of public Wi-Fi are today, how to spot fake hotspots, which settings to change, when a VPN helps, and how to handle captive portal sign-ups.">
+<link rel="canonical" href="https://tezmail.xyz/guide-public-wifi-safety">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Public Wi-Fi Safety: Practical Tips for Cafés, Airports and Hotels | TezMail">
+<meta property="og:description" content="What the real risks of public Wi-Fi are today, how to spot fake hotspots, which settings to change, when a VPN helps, and how to handle captive portal sign-ups.">
+<meta property="og:url" content="https://tezmail.xyz/guide-public-wifi-safety">
+<meta property="og:site_name" content="TezMail">
+<meta name="theme-color" content="#12141c">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Public Wi-Fi Safety: Practical Tips for Cafés, Airports and Hotels", "description": "What the real risks of public Wi-Fi are today, how to spot fake hotspots, which settings to change, when a VPN helps, and how to handle captive portal sign-ups.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "inLanguage": "en", "author": {"@type": "Organization", "name": "TezMail Team", "url": "https://tezmail.xyz/about"}, "publisher": {"@type": "Organization", "name": "TezMail", "url": "https://tezmail.xyz/"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://tezmail.xyz/guide-public-wifi-safety"}, "wordCount": 1103}</script>
+<style>
+:root{--bg:#12141c;--bg2:#181b26;--card:#1c2030;--tx:#eef0f6;--mut:#9aa3b5;--ac:#7c5cff;--ac2:#18c79a;--bd:#2b3042;--gold:#ffd23f}
+.light{--bg:#f4f6fb;--bg2:#ffffff;--card:#ffffff;--tx:#141826;--mut:#5f6b80;--bd:#e3e7ef}
+*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+a{color:var(--ac);overflow-wrap:anywhere}
+.wrap{max-width:960px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:12px 0;gap:8px}
+header .wrap.nav{padding:12px 16px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:22px;letter-spacing:.5px;text-decoration:none;color:var(--tx);white-space:nowrap}
+.logo svg{flex:none}.logo b{color:var(--ac2)}
+.nbtn{display:flex;gap:8px;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:9px 14px;transition:.15s}
+button:hover{transform:translateY(-1px)}
+.prem{background:var(--gold);color:#111;border:0;font-weight:800;border-radius:999px;font-size:14px;padding:8px 14px;white-space:nowrap}
+.icon{padding:8px 11px;font-size:14px}
+footer{border-top:1px solid var(--bd);padding:26px 0;text-align:center;color:var(--mut);font-size:14px;margin-top:30px}
+footer a{color:var(--mut);margin:0 6px;display:inline-block}
+@media(max-width:380px){.logo{font-size:19px}.logo svg{width:30px;height:24px}}
+
+.adbox{max-width:760px;margin:16px auto;padding:0 16px;text-align:center}.adlabel{font-size:11px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.art{max-width:720px;margin:0 auto;padding:0 16px}
+.crumb{max-width:720px;margin:18px auto 0;padding:0 16px;font-size:14px;color:var(--mut)}
+.crumb a{color:var(--mut);text-decoration:none}.crumb a:hover{color:var(--ac)}
+.art h1{font-size:clamp(26px,6.4vw,38px);line-height:1.2;font-weight:900;margin:10px 0 10px}
+.meta{color:var(--mut);font-size:14px;margin-bottom:22px}
+.art .body{font-size:17px;line-height:1.75}
+.art .body p{margin:0 0 18px}
+.art .lead{font-size:18.5px;color:var(--tx)}
+.art h2{font-size:clamp(21px,5vw,26px);line-height:1.3;margin:34px 0 12px;font-weight:800}
+.art h3{font-size:19px;line-height:1.35;margin:24px 0 8px;font-weight:700}
+.art ul,.art ol{padding-left:24px;margin:0 0 18px}.art li{margin:6px 0}
+.art code{background:var(--bg2);border:1px solid var(--bd);border-radius:6px;padding:1px 6px;font-size:.9em;word-break:break-all}
+.tbl{overflow-x:auto;margin:0 0 20px;border:1px solid var(--bd);border-radius:14px}
+.tbl table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+.tbl th{background:var(--bg2)}.tbl tr:last-child td{border-bottom:0}.tbl td:first-child{font-weight:700}
+.cta{margin:30px 0;padding:22px 20px;border-radius:18px;border:1px solid var(--bd);background:radial-gradient(500px 200px at 0% 0%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),var(--card);text-align:center}
+.cta h2{margin:0 0 6px!important;font-size:21px!important}.cta p{margin:0 0 14px!important;color:var(--mut);font-size:15.5px}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:800;text-decoration:none;padding:11px 20px;border-radius:999px}
+.rel{border-top:1px solid var(--bd);margin-top:30px;padding-top:6px}
+.rel ul{list-style:none;padding:0!important}.rel li{margin:0!important;border-bottom:1px solid var(--bd)}.rel li:last-child{border-bottom:0}
+.rel a{display:block;padding:12px 0;text-decoration:none;font-weight:700}
+.hero{background:radial-gradient(900px 360px at 50% -20%,color-mix(in srgb,var(--ac) 32%,transparent),transparent 70%),radial-gradient(600px 260px at 90% 20%,color-mix(in srgb,var(--ac2) 16%,transparent),transparent 70%);padding:30px 0 20px;text-align:center}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,6vw,38px);font-weight:900}.hero p{margin:0 auto;color:var(--mut);max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;max-width:960px;margin:10px auto 0}
+.gcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;text-decoration:none;color:var(--tx);transition:.15s}
+.gcard:hover{transform:translateY(-2px);border-color:var(--ac)}
+.gcard h2{font-size:18.5px;line-height:1.35;margin:0 0 8px}.gcard p{margin:0 0 14px;color:var(--mut);font-size:15px;flex:1}
+.gcard span{font-size:13px;font-weight:700;color:var(--ac2)}
+@media(max-width:340px){.grid{grid-template-columns:1fr}}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<meta name="google-adsense-account" content="ca-pub-8408669761802682">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8408669761802682" crossorigin="anonymous"></script>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="/"><svg width="36" height="28" viewBox="0 0 36 28"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#18c79a"/></linearGradient></defs><rect width="36" height="28" rx="6" fill="url(#lg)"/><path d="M6 8l12 9 12-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>TEZ<b>MAIL</b></a>
+  <div class="nbtn"><a href="/premium.html"><button class="prem">⭐ Premium</button></a><button id="theme" class="icon" aria-label="Toggle theme">☀️</button></div>
+</div></header>
+
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides">Guides</a></nav>
+<div class="adbox" data-pos="top"></div>
+<main><article class="art">
+<h1>Public Wi-Fi Safety: Practical Tips for Cafés, Airports and Hotels</h1>
+<div class="meta">By TezMail Team · <time datetime="2026-12-04">December 4, 2026</time> · 5 min read</div>
+<div class="body">
+<p class="lead">Free Wi-Fi in cafés, airports, hotels, trains and libraries is a lifesaver when your mobile data runs low. You've probably also heard that it's dangerous. The reality has changed over the years: most websites and apps now encrypt their traffic, which removes many of the old risks. But public networks still have real weak points, and a few simple habits make a big difference. This guide explains what to worry about, what not to, and how to stay safe.</p>
+
+<h2>What has changed: HTTPS is now the norm</h2>
+<p>A decade ago, a lot of web traffic travelled unencrypted, so someone on the same network could sometimes read pages or capture logins. Today, the large majority of websites use HTTPS, which encrypts the connection between your browser and the site. Most major apps encrypt their connections too. That means another person on the café's Wi-Fi generally can't read your messages or passwords just by being on the same network.</p>
+<p>This is good news, but it doesn't make public Wi-Fi risk-free. The main dangers now come from fake networks, misleading sign-in pages, unprotected devices and the occasional site or app that still doesn't encrypt properly.</p>
+
+<h2>The real risks on public networks</h2>
+
+<h3>Fake or "evil twin" hotspots</h3>
+<p>Anyone can create a Wi-Fi network and give it a convincing name like "Airport_Free_WiFi" or the name of the café you're in. If you connect to it, the person running it controls your connection. They can show you fake login pages, try to redirect you to lookalike sites, or watch which sites you visit.</p>
+
+<h3>Misleading captive portals</h3>
+<p>Many public networks show a sign-in page (a "captive portal") before you can browse, asking you to accept terms, enter a room number or provide an email address. Fake networks can use this page to request personal information, social media logins or payment details they have no need for.</p>
+
+<h3>Exposed devices and sharing</h3>
+<p>On a shared network, other devices may be able to see yours. If file sharing, network discovery or remote access features are switched on, you could be exposing more than you intend.</p>
+
+<h3>Unencrypted sites and old apps</h3>
+<p>A small number of websites and older apps still send data without encryption. On public Wi-Fi, that data can potentially be read by others.</p>
+
+<h2>Before you connect</h2>
+<ul>
+<li><strong>Confirm the network name.</strong> Ask staff or check a sign for the exact name, and watch for near-duplicates.</li>
+<li><strong>Prefer networks with a password</strong> provided by the venue. It doesn't make the network private from other customers, but it reduces casual fake hotspots.</li>
+<li><strong>Consider your phone's hotspot instead.</strong> If you need to do something sensitive and have mobile data, tethering to your own phone is usually safer than an unknown network.</li>
+</ul>
+
+<h2>Change these settings once</h2>
+<ul>
+<li><strong>Turn off auto-join for open networks</strong>, so your device doesn't silently connect to any network with a familiar name.</li>
+<li><strong>Forget networks you no longer use</strong>, especially generic names like "Free WiFi".</li>
+<li><strong>Mark public networks as "Public"</strong> on Windows (or the equivalent on other systems). This turns off network discovery and sharing.</li>
+<li><strong>Turn off file and printer sharing and AirDrop-style sharing to "Everyone"</strong> when you're out. Set nearby sharing to contacts only, or off.</li>
+<li><strong>Keep your operating system, browser and apps updated</strong>, as updates fix security weaknesses.</li>
+<li><strong>Turn on your device's firewall</strong> if it isn't on by default.</li>
+</ul>
+
+<h2>While you're connected</h2>
+<ul>
+<li><strong>Look for HTTPS.</strong> Check that the address starts with https:// and that your browser doesn't show a "Not secure" warning. Many browsers offer an "HTTPS-only" mode that warns you before loading an unencrypted page.</li>
+<li><strong>Never click through certificate warnings.</strong> A warning that a site's connection isn't private, especially on a well-known site, can be a sign that someone is interfering with the connection. Disconnect and try a different network.</li>
+<li><strong>Use official apps</strong> for banking and payments rather than links, and save highly sensitive tasks for a trusted connection when you can.</li>
+<li><strong>Be careful with sign-in pages</strong> that appear unexpectedly after you're already browsing, especially ones asking you to sign in to email or social media.</li>
+<li><strong>Sign out</strong> of accounts when using a shared or public computer, and never let the browser save your password there.</li>
+</ul>
+
+<h2>Do you need a VPN?</h2>
+<p>A VPN (virtual private network) encrypts all traffic between your device and the VPN provider's server. On public Wi-Fi, that hides your browsing from the network operator and anyone else on it, and protects any apps that don't encrypt properly. It's a useful extra layer, particularly if you use public networks often or travel a lot.</p>
+<p>Keep its limits in mind, though. A VPN moves trust from the Wi-Fi operator to the VPN provider, who can see your traffic patterns, so choose a reputable service and be cautious about free VPN apps with unclear business models. A VPN also doesn't protect you from phishing pages, weak passwords or malware. Many workplaces provide their own VPN for staff; use it on public networks if you have one.</p>
+
+<h2>Captive portals and your email address</h2>
+<p>Some venues ask for an email address before giving you Wi-Fi, often so they can send marketing later. If the network is genuine and you're happy to hear from them, that's your choice. If you just want an hour of internet, a temporary email address is a reasonable way to complete the form without adding your real address to another marketing list. Never enter a password for your email or social accounts on a Wi-Fi sign-in page unless you are certain it's a legitimate login option the venue offers, and never provide card details on a portal for a network you weren't expecting to pay for.</p>
+
+<h2>Protect your accounts in case something slips</h2>
+<p>Good account security means that even if a password is captured on a bad network, an attacker can't easily use it:</p>
+<ul>
+<li>Use unique passwords for every account, ideally with a password manager. Its autofill also helps you notice lookalike sites.</li>
+<li>Turn on two-step verification, preferably with an authenticator app or passkey. See <a href="/guide-two-factor-authentication">two-factor authentication explained</a>.</li>
+<li>Learn the signs of <a href="/guide-spot-phishing-emails">phishing</a>, since fake login pages are the main way public networks are abused today.</li>
+</ul>
+
+<h2>Quick checklist</h2>
+<ul>
+<li>Confirm the exact network name with staff.</li>
+<li>Turn off auto-join and file sharing on public networks.</li>
+<li>Stick to HTTPS and never ignore certificate warnings.</li>
+<li>Use your phone's hotspot or a reputable VPN for sensitive tasks.</li>
+<li>Don't give passwords or card details to unexpected sign-in pages.</li>
+<li>Use a temporary email for marketing-heavy Wi-Fi sign-up forms.</li>
+</ul>
+
+<div class="cta"><h2>Wi-Fi form wants your email?</h2><p>Use a free temporary address and keep your real inbox off another list.</p><a class="btn" href="/">Get a free temporary email</a></div>
+<section class="rel"><h2>Related guides</h2><ul><li><a href="/guide-online-privacy">Simple Online Privacy Habits Everyone Should Follow</a></li><li><a href="/guide-spot-phishing-emails">How to Spot a Phishing Email: Warning Signs and What to Do</a></li><li><a href="/guide-two-factor-authentication">Two-Factor Authentication Explained: SMS vs Authenticator Apps vs Security Keys</a></li></ul></section>
+</div>
+</article></main>
+<div class="adbox" data-pos="bottom"></div>
+<footer><div class="wrap"><a href="/">Home</a>·<a href="/premium.html">Premium</a>·<a href="/about.html">About</a>·<a href="/guides">Guides</a>·<a href="/privacy.html">Privacy</a>·<a href="/terms.html">Terms</a>·<a href="/contact.html">Contact</a><br>© 2026 TezMail</div></footer>
+<script>
+(function(){var b=document.getElementById("theme");function set(l){document.body.classList.toggle("light",l);if(b)b.textContent=l?"🌙":"☀️"}set(localStorage.light==="1");if(b)b.onclick=function(){var l=!document.body.classList.contains("light");localStorage.light=l?"1":"0";set(l)}})();
+</script>
+<script src="/ads.js"></script>
+</body></html>

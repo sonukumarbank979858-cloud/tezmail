@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Email Verification Links and OTP Codes Work (and Why They Expire) | TezMail</title>
+<meta name="description" content="How sites generate verification links and one-time codes, why they expire and can only be used once, common problems with them, and how to use them safely.">
+<link rel="canonical" href="https://tezmail.xyz/guide-verification-links-otp">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How Email Verification Links and OTP Codes Work (and Why They Expire) | TezMail">
+<meta property="og:description" content="How sites generate verification links and one-time codes, why they expire and can only be used once, common problems with them, and how to use them safely.">
+<meta property="og:url" content="https://tezmail.xyz/guide-verification-links-otp">
+<meta property="og:site_name" content="TezMail">
+<meta name="theme-color" content="#12141c">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How Email Verification Links and OTP Codes Work (and Why They Expire)", "description": "How sites generate verification links and one-time codes, why they expire and can only be used once, common problems with them, and how to use them safely.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "inLanguage": "en", "author": {"@type": "Organization", "name": "TezMail Team", "url": "https://tezmail.xyz/about"}, "publisher": {"@type": "Organization", "name": "TezMail", "url": "https://tezmail.xyz/"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://tezmail.xyz/guide-verification-links-otp"}, "wordCount": 1137}</script>
+<style>
+:root{--bg:#12141c;--bg2:#181b26;--card:#1c2030;--tx:#eef0f6;--mut:#9aa3b5;--ac:#7c5cff;--ac2:#18c79a;--bd:#2b3042;--gold:#ffd23f}
+.light{--bg:#f4f6fb;--bg2:#ffffff;--card:#ffffff;--tx:#141826;--mut:#5f6b80;--bd:#e3e7ef}
+*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+a{color:var(--ac);overflow-wrap:anywhere}
+.wrap{max-width:960px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:12px 0;gap:8px}
+header .wrap.nav{padding:12px 16px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:22px;letter-spacing:.5px;text-decoration:none;color:var(--tx);white-space:nowrap}
+.logo svg{flex:none}.logo b{color:var(--ac2)}
+.nbtn{display:flex;gap:8px;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:9px 14px;transition:.15s}
+button:hover{transform:translateY(-1px)}
+.prem{background:var(--gold);color:#111;border:0;font-weight:800;border-radius:999px;font-size:14px;padding:8px 14px;white-space:nowrap}
+.icon{padding:8px 11px;font-size:14px}
+footer{border-top:1px solid var(--bd);padding:26px 0;text-align:center;color:var(--mut);font-size:14px;margin-top:30px}
+footer a{color:var(--mut);margin:0 6px;display:inline-block}
+@media(max-width:380px){.logo{font-size:19px}.logo svg{width:30px;height:24px}}
+
+.adbox{max-width:760px;margin:16px auto;padding:0 16px;text-align:center}.adlabel{font-size:11px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.art{max-width:720px;margin:0 auto;padding:0 16px}
+.crumb{max-width:720px;margin:18px auto 0;padding:0 16px;font-size:14px;color:var(--mut)}
+.crumb a{color:var(--mut);text-decoration:none}.crumb a:hover{color:var(--ac)}
+.art h1{font-size:clamp(26px,6.4vw,38px);line-height:1.2;font-weight:900;margin:10px 0 10px}
+.meta{color:var(--mut);font-size:14px;margin-bottom:22px}
+.art .body{font-size:17px;line-height:1.75}
+.art .body p{margin:0 0 18px}
+.art .lead{font-size:18.5px;color:var(--tx)}
+.art h2{font-size:clamp(21px,5vw,26px);line-height:1.3;margin:34px 0 12px;font-weight:800}
+.art h3{font-size:19px;line-height:1.35;margin:24px 0 8px;font-weight:700}
+.art ul,.art ol{padding-left:24px;margin:0 0 18px}.art li{margin:6px 0}
+.art code{background:var(--bg2);border:1px solid var(--bd);border-radius:6px;padding:1px 6px;font-size:.9em;word-break:break-all}
+.tbl{overflow-x:auto;margin:0 0 20px;border:1px solid var(--bd);border-radius:14px}
+.tbl table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+.tbl th{background:var(--bg2)}.tbl tr:last-child td{border-bottom:0}.tbl td:first-child{font-weight:700}
+.cta{margin:30px 0;padding:22px 20px;border-radius:18px;border:1px solid var(--bd);background:radial-gradient(500px 200px at 0% 0%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),var(--card);text-align:center}
+.cta h2{margin:0 0 6px!important;font-size:21px!important}.cta p{margin:0 0 14px!important;color:var(--mut);font-size:15.5px}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:800;text-decoration:none;padding:11px 20px;border-radius:999px}
+.rel{border-top:1px solid var(--bd);margin-top:30px;padding-top:6px}
+.rel ul{list-style:none;padding:0!important}.rel li{margin:0!important;border-bottom:1px solid var(--bd)}.rel li:last-child{border-bottom:0}
+.rel a{display:block;padding:12px 0;text-decoration:none;font-weight:700}
+.hero{background:radial-gradient(900px 360px at 50% -20%,color-mix(in srgb,var(--ac) 32%,transparent),transparent 70%),radial-gradient(600px 260px at 90% 20%,color-mix(in srgb,var(--ac2) 16%,transparent),transparent 70%);padding:30px 0 20px;text-align:center}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,6vw,38px);font-weight:900}.hero p{margin:0 auto;color:var(--mut);max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;max-width:960px;margin:10px auto 0}
+.gcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;text-decoration:none;color:var(--tx);transition:.15s}
+.gcard:hover{transform:translateY(-2px);border-color:var(--ac)}
+.gcard h2{font-size:18.5px;line-height:1.35;margin:0 0 8px}.gcard p{margin:0 0 14px;color:var(--mut);font-size:15px;flex:1}
+.gcard span{font-size:13px;font-weight:700;color:var(--ac2)}
+@media(max-width:340px){.grid{grid-template-columns:1fr}}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<meta name="google-adsense-account" content="ca-pub-8408669761802682">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8408669761802682" crossorigin="anonymous"></script>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="/"><svg width="36" height="28" viewBox="0 0 36 28"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#18c79a"/></linearGradient></defs><rect width="36" height="28" rx="6" fill="url(#lg)"/><path d="M6 8l12 9 12-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>TEZ<b>MAIL</b></a>
+  <div class="nbtn"><a href="/premium.html"><button class="prem">⭐ Premium</button></a><button id="theme" class="icon" aria-label="Toggle theme">☀️</button></div>
+</div></header>
+
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides">Guides</a></nav>
+<div class="adbox" data-pos="top"></div>
+<main><article class="art">
+<h1>How Email Verification Links and OTP Codes Work (and Why They Expire)</h1>
+<div class="meta">By TezMail Team · <time datetime="2026-12-04">December 4, 2026</time> · 5 min read</div>
+<div class="body">
+<p class="lead">"Enter the 6-digit code we sent to your email." "Click the link to verify your address." "This link has expired." These messages are a routine part of signing up and logging in, but they can be confusing when something goes wrong. Understanding what is happening behind the scenes makes it easier to fix problems and to spot scams that abuse these codes. This guide explains how verification links and one-time passwords (OTPs) work, and why they're designed to expire.</p>
+
+<h2>Why websites verify your email at all</h2>
+<p>When you sign up with an email address, the website has no way of knowing whether you typed it correctly or whether it even belongs to you. Verification solves a few problems at once:</p>
+<ul>
+<li><strong>It confirms the address works</strong>, so password resets and important notices actually reach you.</li>
+<li><strong>It proves you control the inbox</strong>, so someone can't sign up using another person's address.</li>
+<li><strong>It reduces fake accounts and abuse</strong>, because every account requires a working inbox.</li>
+<li><strong>It protects senders' reputation</strong>, since sending mail to unverified, mistyped addresses leads to bounces and spam complaints.</li>
+</ul>
+
+<h2>How a verification link works</h2>
+<p>A typical verification link looks like a normal web address with a long random string attached, for example <code>https://example.com/verify?token=8f3c...</code>. Here's what usually happens:</p>
+<ol>
+<li>When you sign up, the server generates a <strong>token</strong>: a long, random value that is practically impossible to guess.</li>
+<li>The server stores the token (or a scrambled version of it, called a hash) along with your account and an expiry time.</li>
+<li>It emails you a link containing the token.</li>
+<li>When you click the link, the server looks up the token, checks it hasn't expired or already been used, and marks your email as verified.</li>
+<li>The token is then deleted or marked as used, so the same link won't work again.</li>
+</ol>
+<p>Password reset links work the same way, usually with a shorter expiry, because a reset link is powerful: whoever holds it can take over the account.</p>
+
+<h2>How an email OTP works</h2>
+<p>A one-time password sent by email or SMS is a short code, often 4 to 8 digits, instead of a long link. The process is similar: the server generates a random code, stores it with an expiry time and your session, sends it to you, and checks what you type against it. Short codes are easier to type on a phone or copy between devices, which is why many apps prefer them.</p>
+<p>Because a 6-digit code has only a million possibilities, it's far easier to guess than a long link token. Well-designed systems make up for this by expiring codes quickly and limiting how many wrong attempts you can make before the code is cancelled.</p>
+
+<h3>Authenticator app codes are different</h3>
+<p>The codes shown in authenticator apps aren't sent to you at all. They're calculated on your device from a shared secret and the current time, usually changing every 30 seconds, using a standard called TOTP. The website does the same calculation and compares results. Our guide on <a href="/guide-two-factor-authentication">two-factor authentication</a> explains this in more detail.</p>
+
+<h2>Why codes and links expire</h2>
+<p>Expiry can feel annoying when you're slow to check your inbox, but it's an important safety feature:</p>
+<ul>
+<li><strong>Limiting the window for misuse.</strong> Emails can sit in inboxes for years, get forwarded, or be exposed if an account is compromised later. An old link that still worked would be a permanent back door.</li>
+<li><strong>Making guessing impractical.</strong> A short code that expires in minutes, with limited attempts, gives an attacker very little time to try combinations.</li>
+<li><strong>Keeping things tied to the moment.</strong> A sign-in code is meant to prove you are present right now, not that you had access to an inbox at some point.</li>
+</ul>
+<p>There's no universal rule for how long a code lasts. Sign-in codes often last a few minutes; email verification links may last hours or days; password reset links tend to be shorter. The email itself usually tells you.</p>
+
+<h2>Why links and codes are single-use</h2>
+<p>Once used, a token or code is cancelled. This prevents "replay", where someone who sees the link or code afterwards, for example in browser history or a forwarded email, uses it again. It's also why requesting a new code usually makes the previous one stop working: the server only accepts the most recent code.</p>
+
+<h2>Common problems and their causes</h2>
+<div class="tbl"><table>
+<tr><th>Problem</th><th>Likely cause</th><th>What to do</th></tr>
+<tr><td>"Link expired"</td><td>Too much time passed.</td><td>Request a new email from the site and use it promptly.</td></tr>
+<tr><td>"Invalid code"</td><td>You used an older code after requesting a new one, or mistyped.</td><td>Use only the newest message; copy rather than retype.</td></tr>
+<tr><td>Link already used</td><td>Some email security scanners open links automatically to check them.</td><td>Request a new link, or use the code option if the site offers one.</td></tr>
+<tr><td>Link works but you're not signed in</td><td>You opened it in a different browser or device.</td><td>Open it in the browser where you started, or simply sign in again.</td></tr>
+<tr><td>Email never arrives</td><td>Typo, spam folder, delay or blocked domain.</td><td>See our guide on <a href="/guide-otp-not-received">verification emails not arriving</a>.</td></tr>
+</table></div>
+
+<h2>Using codes safely</h2>
+<p>Because codes and links grant access, scammers try hard to get them. Keep these rules in mind:</p>
+<ul>
+<li><strong>Never share a code with anyone</strong>, including people claiming to be support staff, a bank, a delivery company or a friend who "sent it to you by mistake". Real companies don't ask for them.</li>
+<li><strong>Only enter a code on the site or app where you started</strong>, after checking the address. A code typed into a fake page can be used instantly by the attacker.</li>
+<li><strong>Be suspicious of codes you didn't request.</strong> An unexpected sign-in code may mean someone knows your password. Don't share it, and consider changing your password.</li>
+<li><strong>Don't forward verification emails</strong> to others; the link inside may give them access.</li>
+</ul>
+
+<h2>Temporary email and verification</h2>
+<p>Temporary email works with verification because, from the website's point of view, it's a real inbox that can receive the message. TezMail detects one-time codes in incoming messages and shows them at the top so you can copy them quickly before they expire. That's ideal for one-time sign-ups. For accounts you want to keep, remember that you'll need the same inbox again for future password resets, so use a permanent address. Our guide on <a href="/guide-when-not-to-use-temp-mail">when not to use a disposable email</a> explains where to draw the line.</p>
+
+<h2>Quick checklist</h2>
+<ul>
+<li>Use verification links and codes promptly; they're designed to expire.</li>
+<li>Always use the newest code if you requested more than one.</li>
+<li>Open links in the same browser where you started.</li>
+<li>Never share a code or forward a verification email.</li>
+<li>Treat codes you didn't request as a warning sign.</li>
+</ul>
+
+<div class="cta"><h2>Get your code in seconds</h2><p>Free temporary inbox with automatic OTP detection. No sign-up needed.</p><a class="btn" href="/">Get a free temporary email</a></div>
+<section class="rel"><h2>Related guides</h2><ul><li><a href="/guide-otp-not-received">Not Receiving OTP or Verification Emails? 10 Fixes That Work</a></li><li><a href="/guide-two-factor-authentication">Two-Factor Authentication Explained: SMS vs Authenticator Apps vs Security Keys</a></li><li><a href="/guide-how-email-works">How Email Works: SMTP, MX Records and Your Inbox, Simply Explained</a></li></ul></section>
+</div>
+</article></main>
+<div class="adbox" data-pos="bottom"></div>
+<footer><div class="wrap"><a href="/">Home</a>·<a href="/premium.html">Premium</a>·<a href="/about.html">About</a>·<a href="/guides">Guides</a>·<a href="/privacy.html">Privacy</a>·<a href="/terms.html">Terms</a>·<a href="/contact.html">Contact</a><br>© 2026 TezMail</div></footer>
+<script>
+(function(){var b=document.getElementById("theme");function set(l){document.body.classList.toggle("light",l);if(b)b.textContent=l?"🌙":"☀️"}set(localStorage.light==="1");if(b)b.onclick=function(){var l=!document.body.classList.contains("light");localStorage.light=l?"1":"0";set(l)}})();
+</script>
+<script src="/ads.js"></script>
+</body></html>
