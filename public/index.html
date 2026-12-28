@@ -28,9 +28,10 @@ button:hover{transform:translateY(-1px)}
 .addrline{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--bd);border-radius:999px;padding:8px 8px 8px 20px}
 #addr{flex:1;font-size:clamp(16px,4.6vw,21px);font-weight:700;word-break:break-all;text-align:left;user-select:all}
 .copy1{background:var(--ac2);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:700;white-space:nowrap}
-.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
 .acts button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;padding:10px 6px;border-radius:14px}
 .acts span{font-size:20px}
+.claimb{background:linear-gradient(135deg,#ffe066,#f5b301)!important;color:#1a1300!important;border:0!important;font-weight:800}
 .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px auto 0;max-width:460px}.trust div{background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--bd);border-radius:14px;padding:8px 14px;text-align:center;min-width:0}.trust b{display:block;font-size:15px}.trust span{font-size:12px;color:var(--mut)}
 .tag{color:var(--mut);max-width:620px;margin:18px auto 0;text-align:center;font-size:15px}
 #qr{display:none;margin-top:14px}#qr img{background:#fff;padding:8px;border-radius:12px}
@@ -81,7 +82,7 @@ footer{border-top:1px solid var(--bd);padding:26px 0;text-align:center;color:var
 footer a{color:var(--mut);margin:0 6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ac2);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;transition:.25s;z-index:9;opacity:0}
 .toast.on{transform:translateX(-50%) translateY(0);opacity:1}
-@media(max-width:560px){.addrline{flex-direction:column;border-radius:18px;padding:14px;gap:12px}#addr{text-align:center;font-size:18px;width:100%}.copy1{width:100%;padding:12px}.copy1 .lbl{display:inline!important}.box{padding:22px 14px}.acts b{font-size:12px}.logo{font-size:18px}.logo svg{width:30px;height:23px}.nbtn{gap:6px}.icon{padding:7px 9px}.cols{display:none}.mail{grid-template-columns:1fr auto;grid-template-areas:"f t" "s s";gap:2px 10px}.mail .f{grid-area:f}.mail .s{grid-area:s;color:var(--mut)}.mail .tm{grid-area:t}.copy1 .lbl{display:none}}
+@media(max-width:560px){.acts{gap:6px}.acts button{padding:9px 2px;font-size:12px}.acts span{font-size:18px}.addrline{flex-direction:column;border-radius:18px;padding:14px;gap:12px}#addr{text-align:center;font-size:18px;width:100%}.copy1{width:100%;padding:12px}.copy1 .lbl{display:inline!important}.box{padding:22px 14px}.acts b{font-size:12px}.logo{font-size:18px}.logo svg{width:30px;height:23px}.nbtn{gap:6px}.icon{padding:7px 9px}.cols{display:none}.mail{grid-template-columns:1fr auto;grid-template-areas:"f t" "s s";gap:2px 10px}.mail .f{grid-area:f}.mail .s{grid-area:s;color:var(--mut)}.mail .tm{grid-area:t}.copy1 .lbl{display:none}}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="canonical" href="https://tezmail.xyz/">
@@ -93,8 +94,9 @@ footer a{color:var(--mut);margin:0 6px}
 <body>
 <header><div class="wrap nav">
   <a class="logo" href="/"><svg width="36" height="28" viewBox="0 0 36 28"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#18c79a"/></linearGradient></defs><rect width="36" height="28" rx="6" fill="url(#lg)"/><path d="M6 8l12 9 12-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>TEZ<b>MAIL</b></a>
-  <div class="nbtn"><a href="/premium.html"><button class="prem">★ Premium</button></a><button id="theme" class="icon">☀️</button></div>
+  <div class="nbtn"><span id="acct"><a href="/premium.html"><button class="prem">★ Premium</button></a></span><button id="theme" class="icon">☀️</button></div>
 </div></header>
+<script src="/user.js"></script>
 
 <div class="hero"><div class="wrap">
   <div class="box">
@@ -105,10 +107,11 @@ footer a{color:var(--mut);margin:0 6px}
       <button id="refresh"><span>⟳</span><b data-t="refresh">Refresh</b></button>
       <button id="newbtn"><span>✚</span><b data-t="new">New</b></button>
       <button id="del"><span>🗑</span><b data-t="del">Delete</b></button>
+      <button id="claimb" class="claimb"><span>⭐</span><b>Claim</b></button>
     </div>
     <div id="qr"><img id="qrimg" alt="QR" width="170" height="170"></div>
     <select id="mine" style="display:none"></select><br>
-    <a class="pcta" href="/premium.html" data-t="custom">★ Want a custom address? Go Premium</a>
+    <a class="pcta" id="pcta" href="/premium.html" data-t="custom">★ Want a custom address? Go Premium</a>
   </div>
   <p class="tag" data-t="tag">Forget spam, advertising mail, hacking and bots. Keep your real inbox clean and safe. TezMail gives you a free, secure, anonymous temporary email address — no signup.</p>
   <div class="trust"><div><b>⚡ 2–5s</b><span>delivery</span></div><div><b>🔒 0</b><span>data stored</span></div><div><b>∞</b><span>addresses</span></div></div>
@@ -205,6 +208,9 @@ $("newbtn").onclick=async()=>{lastCount=-1;await newAddr();toast("New address re
 $("refresh").onclick=()=>{$("list").innerHTML=LOADING;loadInbox()};
 $("qrbtn").onclick=()=>{$("qr").style.display=$("qr").style.display==="block"?"none":"block"};
 $("del").onclick=async()=>{if(paddrs.includes(cur)){toast("Premium addresses can't be deleted here");return}if(!confirm("Delete this address and its inbox? It can never be used again."))return;await api("/api/delete?address="+encodeURIComponent(cur),{method:"POST"});cur="";localStorage.tz_cur="";lastCount=-1;loadMine()};
+const TU=(()=>{try{return JSON.parse(localStorage.tz_user||"null")}catch(e){return null}})();
+if(TU&&TU.premium){$("pcta").textContent="★ Manage my Premium addresses";$("pcta").href="/account"}
+$("claimb").onclick=()=>{location.href=TU&&TU.premium?"/account#claim":"/premium.html"};
 $("mine").onchange=e=>{lastCount=-1;$("list").innerHTML=LOADING;setCur(e.target.value)};
 const setTheme=l=>{document.body.classList.toggle("light",l);$("theme").textContent=l?"🌙":"☀️"};setTheme(localStorage.light==="1");$("theme").onclick=()=>{const l=!document.body.classList.contains("light");localStorage.light=l?"1":"0";setTheme(l)};
 (async()=>{if(cur)$("addr").textContent=cur;await loadMine();setInterval(()=>{if(!document.hidden)loadInbox()},5000)})();

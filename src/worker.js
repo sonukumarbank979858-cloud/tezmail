@@ -161,10 +161,58 @@ async function premiumApi(req, env, url) {
   const active = (u.premium_until || 0) > now();
 
   if (p === "/api/p/me") {
-    const { results } = await env.DB.prepare("SELECT address FROM addresses WHERE owner=? AND premium=1 AND deleted=0 ORDER BY created_at").bind(email).all();
-    const list = (results || []).map(r => r.address);
-    return json({ email, active, premium_until: u.premium_until || 0, lifetime: (u.premium_until || 0) >= LIFETIME,
-      address: list[0] || u.address || null, addresses: list, token: active ? (u.token || null) : null });
+    const { results } = await env.DB.prepare("SELECT a.address, a.created_at, a.label, a.paused, (SELECT COUNT(*) FROM messages m WHERE m.address=a.address) msgs, (SELECT COUNT(*) FROM messages m WHERE m.address=a.address AND m.seen=0) unread, (SELECT MAX(received_at) FROM messages m WHERE m.address=a.address) last_at, (SELECT COUNT(*) FROM signups s WHERE s.address=a.address) sites FROM addresses a WHERE a.owner=? AND a.premium=1 AND a.deleted=0 ORDER BY a.created_at").bind(email).all();
+    const details = results || [];
+    const list = details.map(r => r.address);
+    return json({ email, active, premium_until: u.premium_until || 0, lifetime: (u.premium_until || 0) >= LIFETIME, member_since: u.created_at || 0,
+      address: list[0] || u.address || null, addresses: list, details, token: active ? (u.token || null) : null });
+  }
+  // --- Manage one's own Premium addresses ---
+  const mine = async (a) => a && await env.DB.prepare("SELECT * FROM addresses WHERE address=? AND owner=? AND premium=1 AND deleted=0").bind(a, email).first();
+  if (["/api/p/rename", "/api/p/remove", "/api/p/update", "/api/p/clear", "/api/p/sites"].includes(p)) {
+    const b = req.method === "POST" ? await req.json().catch(() => ({})) : { address: url.searchParams.get("address") };
+    const a = String(b.address || "").toLowerCase();
+    const row = await mine(a);
+    if (!row) return json({ error: "not_found" }, 404);
+    if (p === "/api/p/sites") {
+      const { results } = await env.DB.prepare("SELECT site, first_at, last_at, count FROM signups WHERE address=? ORDER BY last_at DESC LIMIT 100").bind(a).all();
+      return json({ sites: results || [] });
+    }
+    if (req.method !== "POST") return json({ error: "unknown" }, 404);
+    if (p === "/api/p/update") {
+      const label = b.label === undefined ? row.label : String(b.label || "").trim().slice(0, 40) || null;
+      const paused = b.paused === undefined ? (row.paused || 0) : (b.paused ? 1 : 0);
+      await env.DB.prepare("UPDATE addresses SET label=?, paused=? WHERE address=?").bind(label, paused, a).run();
+      return json({ ok: true });
+    }
+    if (p === "/api/p/clear") {
+      await env.DB.prepare("DELETE FROM messages WHERE address=?").bind(a).run();
+      return json({ ok: true });
+    }
+    if (p === "/api/p/remove") {   // the name is never handed out again
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM messages WHERE address=?").bind(a),
+        env.DB.prepare("UPDATE addresses SET deleted=1, token='' WHERE address=?").bind(a),
+      ]);
+      return json({ ok: true });
+    }
+    if (p === "/api/p/rename") {   // new name keeps the mail, label and settings; the old name is retired
+      if (!active) return json({ error: "not_premium" }, 403);
+      if (await limited(env, "claim:" + email, 50, 86400)) return json({ error: "too_many" }, 429);
+      const local = String(b.name || "").toLowerCase().trim();
+      const doms = domains(env); const dom = doms.includes(String(b.domain || "").toLowerCase()) ? String(b.domain).toLowerCase() : a.split("@")[1];
+      if (!NAME_RE.test(local)) return json({ error: "bad_name" }, 400);
+      const na = `${local}@${dom}`;
+      if (na === a) return json({ address: a });
+      if (await env.DB.prepare("SELECT 1 FROM addresses WHERE address=?").bind(na).first()) return json({ error: "taken" }, 400);
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO addresses(address,token,created_at,owner,premium,label,paused) VALUES(?,?,?,?,1,?,?)").bind(na, row.token, now(), email, row.label || null, row.paused || 0),
+        env.DB.prepare("UPDATE messages SET address=? WHERE address=?").bind(na, a),
+        env.DB.prepare("UPDATE addresses SET deleted=1, token='' WHERE address=?").bind(a),
+        env.DB.prepare("UPDATE users SET address=? WHERE email=? AND address=?").bind(na, email, a),
+      ]);
+      return json({ address: na });
+    }
   }
   if (p === "/api/p/claim" && req.method === "POST") {
     if (!active) return json({ error: "not_premium" }, 403);
@@ -489,8 +537,9 @@ export default {
 
   async email(message, env) {
     const to = String(message.to).toLowerCase();
-    const known = await env.DB.prepare("SELECT premium, owner FROM addresses WHERE address=? AND deleted=0").bind(to).first();
+    const known = await env.DB.prepare("SELECT premium, owner, paused FROM addresses WHERE address=? AND deleted=0").bind(to).first();
     if (!known) { message.setReject("Address not found"); return; }
+    if (known.paused) { message.setReject("Address paused by its owner"); return; }
     if (known.premium) {   // a Premium address receives mail only while its owner's Premium is active
       const o = await env.DB.prepare("SELECT premium_until FROM users WHERE email=?").bind(known.owner).first();
       if (!o || o.premium_until <= now()) { message.setReject("Address inactive"); return; }
@@ -514,7 +563,7 @@ export default {
 
 const CT = { html: "text/html; charset=utf-8", js: "application/javascript; charset=utf-8", css: "text/css; charset=utf-8", xml: "application/xml; charset=utf-8", txt: "text/plain; charset=utf-8", svg: "image/svg+xml", png: "image/png", ico: "image/x-icon", webmanifest: "application/manifest+json" };
 function serveStatic(p) {
-  const CLEAN = /^\/(index|about|privacy|terms|contact|guides|guide-[a-z-]+)\.html$/;
+  const CLEAN = /^\/(index|about|privacy|terms|contact|guides|account|guide-[a-z-]+)\.html$/;
   if (CLEAN.test(p)) return new Response(null, { status: 301, headers: { location: "https://tezmail.xyz" + (p === "/index.html" ? "/" : p.slice(0, -5)) } });
   if (p === "/" || p === "") p = "/index.html";
   if (!STATIC[p] && STATIC[p + ".html"]) p = p + ".html";

@@ -70,8 +70,9 @@ details p{color:var(--mut);margin:10px 0 0}
 <body>
 <header><div class="wrap nav">
   <a class="logo" href="/"><svg width="36" height="28" viewBox="0 0 36 28"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#18c79a"/></linearGradient></defs><rect width="36" height="28" rx="6" fill="url(#lg)"/><path d="M6 8l12 9 12-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>TEZ<b>MAIL</b></a>
-  <div class="nbtn"><button id="theme" class="icon" aria-label="Toggle theme">☀️</button></div>
+  <div class="nbtn"><span id="acct"></span><button id="theme" class="icon" aria-label="Toggle theme">☀️</button></div>
 </div></header>
+<script src="/user.js"></script>
 
 <div class="hero"><div class="wrap">
   <span class="badge">⭐ TezMail Premium</span>
@@ -176,6 +177,8 @@ async function boot(){
 async function refresh(){
   me=await call("/api/p/me");
   if(me.error){show("step-login");return}
+  const fu=auth.currentUser;localStorage.tz_user=JSON.stringify({email:me.email,name:fu&&fu.displayName||"",photo:fu&&fu.photoURL||"",premium:!!me.active});
+  if(me.active){localStorage.tz_paddrs=(me.addresses||[]).join(",");localStorage.tz_ptoken=me.token||"";location.replace("/account"+(location.hash||""));return}
   const untilTxt=me.lifetime?"Premium: lifetime":`Premium until ${fmtDate(me.premium_until)}`;
   if(!me.active){
     $("who").textContent=me.email;
@@ -192,8 +195,8 @@ async function refresh(){
   show("step-claim");
 }
 $("gbtn").onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){$("lerr").textContent=e.message}};
-["out1","out2","out3"].forEach(i=>$(i).onclick=()=>auth.signOut());
-auth.onAuthStateChanged(async u=>{if(!info)await boot();if(!u){show("step-login");return}refresh()});
+["out1","out2","out3"].forEach(i=>$(i).onclick=()=>{["tz_user","tz_paddrs","tz_paddr","tz_ptoken"].forEach(k=>localStorage.removeItem(k));auth.signOut().then(()=>location.reload())});
+auth.onAuthStateChanged(async u=>{if(!info)await boot();if(!u){localStorage.removeItem("tz_user");show("step-login");return}refresh()});
 
 $("paybtn").onclick=async()=>{
   $("perr").textContent="";

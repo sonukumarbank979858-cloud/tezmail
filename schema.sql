@@ -4,7 +4,9 @@ CREATE TABLE IF NOT EXISTS addresses (
   created_at INTEGER NOT NULL,
   deleted INTEGER NOT NULL DEFAULT 0,
   owner TEXT,                       -- Google email of the Premium owner (NULL for free addresses)
-  premium INTEGER NOT NULL DEFAULT 0
+  premium INTEGER NOT NULL DEFAULT 0,
+  label TEXT,                       -- Premium owner's own note for the address
+  paused INTEGER NOT NULL DEFAULT 0 -- 1 = owner paused receiving
 );
 CREATE INDEX IF NOT EXISTS idx_addr_token ON addresses(token);
 CREATE TABLE IF NOT EXISTS messages (
