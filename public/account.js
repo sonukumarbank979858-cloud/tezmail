@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const setTheme=l=>{document.body.classList.toggle("light",l);$("theme").textContent=l?"🌙":"☀️"};
 setTheme(localStorage.light==="1");$("theme").onclick=()=>{const l=!document.body.classList.contains("light");localStorage.light=l?"1":"0";setTheme(l)};
 firebase.initializeApp(window.TEZMAIL_CONFIG.firebase);
-const auth=firebase.auth();let me=null,info=null,openSites={},openQr={};
+const auth=firebase.auth();let me=null,info=null,openSites={},openQr={},sel=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=m=>{const e=$("toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)};
 const fmtDate=t=>new Date(t*1000).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
@@ -44,10 +44,10 @@ function render(){
   const D=(me.details||[]).filter(d=>!q||d.address.includes(q)||(d.label||"").toLowerCase().includes(q));
   if(!(me.details||[]).length){$("list").innerHTML=`<p class="mut">You haven't claimed any address yet.</p>`;return}
   if(!D.length){$("list").innerHTML=`<p class="mut">No address matches “${esc(q)}”.</p>`;return}
-  $("list").innerHTML=D.map(d=>{const a=esc(d.address);return `<div class="ac ${d.paused?"paused":""}">
-    <div class="row" style="justify-content:space-between"><span class="lb">${d.label?"🏷 "+esc(d.label):""}</span>${d.paused?'<span class="chip c-mut">⏸ Paused</span>':me.active?'<span class="chip c-gold">● Active</span>':'<span class="chip c-red">Inactive</span>'}</div>
-    <div class="ad">${a}</div>
-    <div class="meta">📨 ${d.msgs||0} emails${d.unread?` · <b>${d.unread} unread</b>`:""} · last: ${ago(d.last_at)} · 🌐 ${d.sites||0} sites · created ${fmtDate(d.created_at)}</div>
+  if(!sel||!(me.details||[]).some(x=>x.address===sel))sel=null;
+  $("list").innerHTML=D.map(d=>{const a=esc(d.address),on=d.address===sel;return `<div class="ac ${d.paused?"paused":""} ${on?"sel":""}">
+    <div class="line" data-pick="${a}"><div style="min-width:0;flex:1"><div class="ad1">${a}</div>${d.label?`<div class="lb">🏷 ${esc(d.label)}</div>`:""}</div>${d.unread?`<span class="chip c-gold">${d.unread} new</span>`:""}${d.paused?'<span class="chip c-mut">⏸</span>':""}<span class="arr">${on?"▲":"▼"}</span></div>
+    ${on?`<div class="meta" style="margin-top:8px">📨 ${d.msgs||0} emails${d.unread?` · <b>${d.unread} unread</b>`:""} · last: ${ago(d.last_at)} · 🌐 ${d.sites||0} sites · created ${fmtDate(d.created_at)} · ${d.paused?"⏸ Paused":me.active?"● Active":"Inactive"}</div>
     <div class="btns">
       <button class="open" data-act="open" data-a="${a}"><span>📥</span>Open</button>
       <button data-act="copy" data-a="${a}"><span>📋</span>Copy</button>
@@ -60,8 +60,9 @@ function render(){
       <button class="danger" data-act="del" data-a="${a}" style="grid-column:span 4;flex-direction:row;justify-content:center;gap:6px"><span>🗑</span>Delete address</button>
     </div>
     ${openQr[d.address]?`<div class="qrbox"><img width="160" height="160" alt="QR" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(d.address)}"></div>`:""}
-    ${openSites[d.address]?`<div class="sites">${openSites[d.address]}</div>`:""}
+    ${openSites[d.address]?`<div class="sites">${openSites[d.address]}</div>`:""}`:""}
   </div>`}).join("");
+  $("list").querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{sel=sel===b.dataset.pick?null:b.dataset.pick;render()});
   $("list").querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>act(b.dataset.act,b.dataset.a));
 }
 function dialog(title,body,yes,onYes){$("dt").textContent=title;$("db").innerHTML=body;$("derr").textContent="";$("dyes").textContent=yes;$("dyes").className=yes==="Delete"?"gold":"pri";$("dyes").style.width="auto";
@@ -77,7 +78,7 @@ async function act(k,a){
   if(k==="edit"){const [n,dm]=a.split("@");
     dialog("Edit address name",`<p class="mut small">Your emails move to the new name. The old name <b>${esc(a)}</b> stops working and can never be used again by anyone. Update it on websites where you used it.</p><div class="row nowrap"><input id="en" value="${esc(n)}" maxlength="30" style="flex:1;min-width:0" autocapitalize="off"><span>@</span><select id="ed">${(info.domains||[dm]).map(x=>`<option ${x===dm?"selected":""}>${esc(x)}</option>`).join("")}</select></div>`,"Save",
       async()=>{if(!me.active)return ERR.not_premium;const nn=$("en").value.trim().toLowerCase();const r=await post("/api/p/rename",{address:a,name:nn,domain:$("ed").value});if(r.error)return ERR[r.error]||ERR.server;
-        if(localStorage.tz_cur===a)localStorage.tz_cur=r.address;toast("Renamed to "+r.address);await load()});return}
+        if(localStorage.tz_cur===a)localStorage.tz_cur=r.address;sel=r.address;toast("Renamed to "+r.address);await load()});return}
   if(k==="label"){dialog("Label",`<p class="mut small">A private note so you remember what this address is for.</p><input id="el" value="${esc(d.label||"")}" maxlength="40" placeholder="e.g. Shopping, Jobs, Games" style="width:100%">`,"Save",
       async()=>{const r=await post("/api/p/update",{address:a,label:$("el").value});if(r.error)return ERR[r.error]||ERR.server;toast("Label saved");await load()});return}
   if(k==="pause"){const r=await post("/api/p/update",{address:a,paused:!d.paused});if(r.error){toast(ERR[r.error]||ERR.server);return}toast(d.paused?"Receiving resumed":"Paused: new mail will be rejected");await load();return}

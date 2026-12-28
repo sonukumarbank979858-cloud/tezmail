@@ -74,6 +74,8 @@ details p{color:var(--mut);margin:10px 0 0}
 .ac{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:10px 0}
 .ac.paused{opacity:.75;border-style:dashed}
 .ac .lb{font-size:13px;color:var(--ac2);font-weight:700}
+.ac{padding:0 14px;margin:8px 0}.ac.sel{padding-bottom:14px;border-color:var(--ac)}
+.line{display:flex;align-items:center;gap:8px;padding:12px 0;cursor:pointer}.ad1{font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arr{color:var(--mut);font-size:12px}
 .ac .ad{font-size:18px;font-weight:800;word-break:break-all;margin:2px 0}
 .ac .meta{font-size:12px;color:var(--mut)}
 .btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
@@ -122,6 +124,7 @@ dialog h3{margin:0 0 10px}dialog .row{margin-top:12px}
 
     <div class="card">
       <h2>My Premium addresses</h2>
+      <p class="mut small">Tap an address to see all its options.</p>
       <div class="tools"><input id="q" placeholder="🔍 Search addresses or labels"></div>
       <div id="list"></div>
     </div>
