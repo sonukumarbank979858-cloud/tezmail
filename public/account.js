@@ -25,7 +25,7 @@ function saveLocal(){
 async function load(){
   me=await call("/api/p/me");
   if(me.error){view("login");return}
-  saveLocal();
+  saveLocal();if(window.tzAvatar)tzAvatar();
   if(PAGE==="addresses"||PAGE==="address"){const r=await freeApi("/api/addresses");free=(r.addresses||[]).filter(a=>!(me.addresses||[]).includes(a.address))}
   ({account:pAccount,claim:pClaim,addresses:pList,address:pDetail}[PAGE])();
   view("acc");
@@ -40,6 +40,8 @@ function pAccount(){
   if(me.active){pc.className="chip c-gold";pc.textContent=me.lifetime?"⭐ Premium · Lifetime":"⭐ Premium"}else{pc.className="chip c-red";pc.textContent=me.premium_until?"Premium expired":"Free account"}
   $("until").textContent=me.lifetime?"Your Premium never expires.":me.active?`Premium active until ${fmtDate(me.premium_until)}.`:me.premium_until?`Premium ended on ${fmtDate(me.premium_until)}. Your addresses stay reserved; mail resumes when you renew.`:"Get Premium to claim your own address.";
   $("renew").classList.toggle("hide",!!me.lifetime);
+  if(!me.active){$("renewtxt").textContent=me.premium_until?"Renew Premium (₹49 / 30 days)":"Upgrade to Premium (₹49 / 30 days)";$("claimtxt").textContent="Claim your own address (Premium)"}
+  if(window.tzAvatar)tzAvatar();
   const D=me.details||[];$("s1").textContent=D.length;$("s2").textContent=D.reduce((a,b)=>a+(b.msgs||0),0);$("s3").textContent=D.reduce((a,b)=>a+(b.unread||0),0);
   $("out").onclick=async e=>{e.preventDefault();["tz_user","tz_paddrs","tz_paddr","tz_ptoken"].forEach(k=>localStorage.removeItem(k));await auth.signOut();location.href="/"};
 }

@@ -72,7 +72,7 @@ details p{color:var(--mut);margin:10px 0 0}
   <a class="logo" href="/"><svg width="36" height="28" viewBox="0 0 36 28"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#18c79a"/></linearGradient></defs><rect width="36" height="28" rx="6" fill="url(#lg)"/><path d="M6 8l12 9 12-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>TEZ<b>MAIL</b></a>
   <div class="nbtn"><span id="acct"></span><button id="theme" class="icon" aria-label="Toggle theme">☀️</button></div>
 </div></header>
-<script src="/user.js"></script>
+<script src="/user.js?v=3"></script>
 
 <div class="hero"><div class="wrap">
   <span class="badge">⭐ TezMail Premium</span>
@@ -112,6 +112,7 @@ details p{color:var(--mut);margin:10px 0 0}
     <div class="card hide" id="step-pay">
       <div class="row" style="justify-content:space-between"><span class="mut" id="who"></span><button id="out1">Log out</button></div>
       <p id="paytext"></p>
+      <a href="/account" style="display:block;margin-bottom:10px"><button style="width:100%">👤 My account (free)</button></a>
       <button class="gold" id="paybtn">Get Premium</button>
       <p class="err" id="perr"></p>
       <a href="/" class="freelink"><button style="width:100%;margin-top:10px">✉️ Free random inbox (unlimited)</button></a>
@@ -177,7 +178,7 @@ async function boot(){
 async function refresh(){
   me=await call("/api/p/me");
   if(me.error){show("step-login");return}
-  const fu=auth.currentUser;localStorage.tz_user=JSON.stringify({email:me.email,name:fu&&fu.displayName||"",photo:fu&&fu.photoURL||"",premium:!!me.active});
+  const fu=auth.currentUser;localStorage.tz_user=JSON.stringify({email:me.email,name:fu&&fu.displayName||"",photo:fu&&fu.photoURL||"",premium:!!me.active});if(window.tzAvatar)tzAvatar();
   if(me.active){localStorage.tz_paddrs=(me.addresses||[]).join(",");localStorage.tz_ptoken=me.token||"";location.replace(location.hash==="#claim"?"/claim":"/addresses");return}
   const untilTxt=me.lifetime?"Premium: lifetime":`Premium until ${fmtDate(me.premium_until)}`;
   if(!me.active){
