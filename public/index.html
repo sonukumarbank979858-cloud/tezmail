@@ -209,8 +209,8 @@ $("refresh").onclick=()=>{$("list").innerHTML=LOADING;loadInbox()};
 $("qrbtn").onclick=()=>{$("qr").style.display=$("qr").style.display==="block"?"none":"block"};
 $("del").onclick=async()=>{if(paddrs.includes(cur)){toast("Premium addresses can't be deleted here");return}if(!confirm("Delete this address and its inbox? It can never be used again."))return;await api("/api/delete?address="+encodeURIComponent(cur),{method:"POST"});cur="";localStorage.tz_cur="";lastCount=-1;loadMine()};
 const TU=(()=>{try{return JSON.parse(localStorage.tz_user||"null")}catch(e){return null}})();
-if(TU&&TU.premium){$("pcta").textContent="★ Manage my Premium addresses";$("pcta").href="/account"}
-$("claimb").onclick=()=>{location.href=TU&&TU.premium?"/account#claim":"/premium.html"};
+if(TU&&TU.premium){$("pcta").textContent="★ Manage my Premium addresses";$("pcta").href="/addresses"}
+$("claimb").onclick=()=>{location.href=TU&&TU.premium?"/claim":"/premium.html"};
 $("mine").onchange=e=>{lastCount=-1;$("list").innerHTML=LOADING;setCur(e.target.value)};
 const setTheme=l=>{document.body.classList.toggle("light",l);$("theme").textContent=l?"🌙":"☀️"};setTheme(localStorage.light==="1");$("theme").onclick=()=>{const l=!document.body.classList.contains("light");localStorage.light=l?"1":"0";setTheme(l)};
 (async()=>{if(cur)$("addr").textContent=cur;await loadMine();setInterval(()=>{if(!document.hidden)loadInbox()},5000)})();

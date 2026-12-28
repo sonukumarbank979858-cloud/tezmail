@@ -88,55 +88,44 @@ dialog{border:1px solid var(--bd);border-radius:18px;background:var(--card);colo
 dialog h3{margin:0 0 10px}dialog .row{margin-top:12px}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<style>
+.top{display:flex;align-items:center;gap:10px;margin:4px 0 14px}.top a.back{font-size:22px;text-decoration:none;color:var(--tx)}.top h1{margin:0;font-size:22px}
+.menu a{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--bd);border-radius:14px;margin:8px 0;text-decoration:none;color:var(--tx);background:var(--card);font-weight:700}.menu a span.i{font-size:22px}.menu a .r{margin-left:auto;color:var(--mut)}
+.sec{font-size:13px;color:var(--mut);font-weight:700;margin:16px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+.menu-row{display:flex;align-items:center;gap:8px;padding:13px 14px;border:1px solid var(--bd);border-radius:14px;margin:8px 0;text-decoration:none;color:var(--tx);background:var(--card)}.ad1{font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arr{color:var(--mut);font-size:20px}
+.big{font-size:20px;font-weight:900;word-break:break-all;text-align:center;padding:14px;border:2px dashed var(--ac);border-radius:14px;margin:6px 0 10px}
+</style>
 </head>
-<body>
+<body data-page="account">
 <header><div class="wrap nav">
   <a class="logo" href="/"><svg width="36" height="28" viewBox="0 0 36 28"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#18c79a"/></linearGradient></defs><rect width="36" height="28" rx="6" fill="url(#lg)"/><path d="M6 8l12 9 12-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>TEZ<b>MAIL</b></a>
-  <div class="nbtn"><a href="/"><button class="icon" aria-label="Inbox">✉️</button></a><button id="theme" class="icon" aria-label="Toggle theme">☀️</button></div>
+  <div class="nbtn"><span id="acct"></span><button id="theme" class="icon" aria-label="Toggle theme">☀️</button></div>
 </div></header>
-
-<main class="wrap" style="padding-top:18px">
-  <div class="card hide" id="login">
-    <h2>My Account</h2>
-    <p class="mut">Sign in with Google to see your profile and Premium addresses.</p>
-    <button class="pri" id="gbtn">Sign in with Google</button>
-    <p class="err" id="lerr"></p>
-  </div>
-  <div class="card" id="loading"><p class="mut">Loading your account…</p></div>
-
+<script src="/user.js?v=2"></script>
+<main class="wrap" style="padding-top:16px">
+  <div class="card hide" id="login"><h2>Sign in</h2><p class="mut">Sign in with Google to continue.</p><button class="pri" id="gbtn">Sign in with Google</button><p class="err" id="lerr"></p></div>
+  <div class="card" id="loading"><p class="mut">Loading…</p></div>
   <div id="acc" class="hide">
+    <div class="top"><a class="back" href="/">←</a><h1>My Account</h1></div>
     <div class="card pricecard">
       <div class="prof"><div id="pic"></div><div style="min-width:0"><div class="nm" id="nm"></div><div class="em" id="em"></div><span class="chip" id="pchip"></span></div></div>
       <p class="mut small" id="until"></p>
-      <div class="stats"><div><b id="s1">0</b><span>addresses</span></div><div><b id="s2">0</b><span>emails</span></div><div><b id="s3">0</b><span>unread</span></div></div>
-      <div class="row" style="margin-top:14px"><a href="/premium.html" id="renew" class="hide" style="flex:1"><button class="gold">⭐ Get / renew Premium</button></a><button id="out" style="flex:1">Log out</button></div>
+      <div class="stats"><div><b id="s1">0</b><span>Premium addresses</span></div><div><b id="s2">0</b><span>emails</span></div><div><b id="s3">0</b><span>unread</span></div></div>
     </div>
-
-    <div class="card" id="claim">
-      <h2>⭐ Claim a new address</h2>
-      <p class="mut" id="claimnote">Pick any free name. It's yours alone, and nobody else can ever take it.</p>
-      <div class="row nowrap"><input id="cname" placeholder="yourname" maxlength="30" style="flex:1;min-width:0" autocapitalize="off" autocomplete="off"><span>@</span><select id="cdom"></select></div>
-      <input id="clabel" placeholder="Label (optional), e.g. Shopping" maxlength="40" style="width:100%;margin-top:8px">
-      <p class="mut" id="avail"></p>
-      <button class="pri" id="claimbtn">Claim this address</button>
-      <p class="err" id="cerr"></p>
-    </div>
-
-    <div class="card">
-      <h2>My Premium addresses</h2>
-      <p class="mut small">Tap an address to see all its options.</p>
-      <div class="tools"><input id="q" placeholder="🔍 Search addresses or labels"></div>
-      <div id="list"></div>
+    <div class="menu">
+      <a href="/addresses"><span class="i">📬</span>My email addresses<span class="r">›</span></a>
+      <a href="/claim"><span class="i">⭐</span>Claim a new address<span class="r">›</span></a>
+      <a href="/"><span class="i">✉️</span>Open inbox<span class="r">›</span></a>
+      <a href="/premium.html" id="renew"><span class="i">💳</span>Get / renew Premium<span class="r">›</span></a>
+      <a href="#" id="out"><span class="i">🚪</span>Log out<span class="r">›</span></a>
     </div>
   </div>
 </main>
-
 <dialog id="dlg"><h3 id="dt"></h3><div id="db"></div><p class="err" id="derr"></p><div class="row" style="justify-content:flex-end"><button id="dno">Cancel</button><button class="pri" style="width:auto" id="dyes">Save</button></div></dialog>
 <div class="toast" id="toast"></div>
 <footer><div class="wrap"><a href="/">Home</a>·<a href="/premium.html">Premium</a>·<a href="/guides">Guides</a>·<a href="/privacy.html">Privacy</a>·<a href="/terms.html">Terms</a>·<a href="/contact.html">Contact</a><br>© 2026 TezMail</div></footer>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="/firebase-config.js"></script>
-<script src="/account.js?v=2"></script>
+<script src="/account.js?v=3"></script>
 </body></html>

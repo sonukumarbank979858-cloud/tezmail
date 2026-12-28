@@ -178,7 +178,7 @@ async function refresh(){
   me=await call("/api/p/me");
   if(me.error){show("step-login");return}
   const fu=auth.currentUser;localStorage.tz_user=JSON.stringify({email:me.email,name:fu&&fu.displayName||"",photo:fu&&fu.photoURL||"",premium:!!me.active});
-  if(me.active){localStorage.tz_paddrs=(me.addresses||[]).join(",");localStorage.tz_ptoken=me.token||"";location.replace("/account"+(location.hash||""));return}
+  if(me.active){localStorage.tz_paddrs=(me.addresses||[]).join(",");localStorage.tz_ptoken=me.token||"";location.replace(location.hash==="#claim"?"/claim":"/addresses");return}
   const untilTxt=me.lifetime?"Premium: lifetime":`Premium until ${fmtDate(me.premium_until)}`;
   if(!me.active){
     $("who").textContent=me.email;
