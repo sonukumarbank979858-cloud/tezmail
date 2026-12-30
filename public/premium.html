@@ -205,7 +205,7 @@ $("paybtn").onclick=async()=>{
     const o=await call("/api/p/rzp/order",{method:"POST"});
     if(o.error){$("perr").textContent="Couldn't start the payment: "+o.error;return}
     await new Promise((ok,no)=>{if(window.Razorpay)return ok();const s=document.createElement("script");s.src="https://checkout.razorpay.com/v1/checkout.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-    new Razorpay({key:o.key,order_id:o.order_id,amount:o.amount,currency:o.currency,name:"TezMail Premium",description:`${info.days} days`,prefill:/^\+/.test(o.email||'')?{contact:o.email}:{email:o.email},theme:{color:"#5b3df5"},
+    new Razorpay({key:o.key,order_id:o.order_id,amount:o.amount,currency:o.currency,name:"TezMail Premium",description:`${info.days} days`,prefill:{email:o.email},theme:{color:"#5b3df5"},
       handler:async r=>{const v=await call("/api/p/rzp/verify",{method:"POST",body:JSON.stringify({order_id:r.razorpay_order_id,payment_id:r.razorpay_payment_id,signature:r.razorpay_signature})});
         if(v.ok)refresh();else $("perr").textContent="We couldn't verify the payment. If you were charged, please write to us via the Contact page."}}).open();
   }else{
@@ -228,5 +228,4 @@ if(new URLSearchParams(location.search).get("paid"))setTimeout(()=>auth.currentU
 <script>
 (function(){var b=document.getElementById("theme");function set(l){document.body.classList.toggle("light",l);if(b)b.textContent=l?"🌙":"☀️"}set(localStorage.light==="1");if(b)b.onclick=function(){var l=!document.body.classList.contains("light");localStorage.light=l?"1":"0";set(l)}})();
 </script>
-<script src="/phone-login.js"></script>
 </body></html>

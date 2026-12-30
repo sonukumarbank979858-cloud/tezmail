@@ -154,9 +154,9 @@ async function premiumApi(req, env, url) {
     const t = await env.DB.prepare("SELECT 1 FROM addresses WHERE address=?").bind(a).first();
     return json({ address: a, free: !t });
   }
-  const who = await verifyUserToken(env, (req.headers.get("authorization") || "").replace(/^Bearer /, "")).catch(() => null);
+  const who = await verifyIdToken(env, (req.headers.get("authorization") || "").replace(/^Bearer /, "")).catch(() => null);
   if (!who) return json({ error: "login_required" }, 401);
-  const email = String(who.email).toLowerCase();   // Google users: email; phone users: "+91XXXXXXXXXX"
+  const email = String(who.email).toLowerCase();
   const u = await getUser(env, email);
   const active = (u.premium_until || 0) > now();
 
@@ -300,20 +300,8 @@ async function verifyIdToken(env, idToken, allowPassword) {
   if (!ok || payload.aud !== env.FIREBASE_PROJECT_ID || payload.iss !== "https://securetoken.google.com/" + env.FIREBASE_PROJECT_ID) return null;
   if (payload.exp < t || payload.iat > t + 300) return null;
   const pw = allowPassword && payload.firebase && payload.firebase.sign_in_provider === "password";
-  if (allowPassword === "phone") return payload.phone_number && payload.firebase && payload.firebase.sign_in_provider === "phone" ? payload : null;
   if (!payload.email || (!payload.email_verified && !pw)) return null;
   return payload;
-}
-// Site users: Google (verified email) or phone OTP. Phone users are keyed by their number.
-async function verifyUserToken(env, idToken) {
-  const u = await verifyIdToken(env, idToken, false).catch(() => null);
-  if (u) return u;
-  const [, p] = (idToken || "").split(".");
-  if (!p) return null;
-  const pl = JSON.parse(new TextDecoder().decode(b64u(p)));
-  if (!pl.phone_number || !pl.firebase || pl.firebase.sign_in_provider !== "phone") return null;
-  const v = await verifyIdToken(env, idToken, "phone").catch(() => null);
-  return v ? { ...v, email: v.phone_number } : null;
 }
 async function verifyFirebase(env, idToken) {
   const u = await verifyIdToken(env, idToken, false).catch(() => null);   // admin must have a verified email
